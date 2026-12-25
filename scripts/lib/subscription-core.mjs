@@ -276,6 +276,22 @@ export const describeTarget = (text) =>
     ? 'Postgres'
     : `Cloudflare D1 "${text.d1Name}" (${text.remote ? 'REMOTE - the live database' : 'local'})${text.config ? `, ${text.config}` : ''}`;
 
+// Starting wrangler takes seconds of processor time. Run only a few at once, so that a screen asking about many stores
+// at the same moment queues them instead of making the whole computer (and every other screen) crawl.
+const WRANGLER_AT_ONCE = 2;
+let wranglerRunning = 0;
+const wranglerWaiting = [];
+async function oneWranglerAtATime(task) {
+  if (wranglerRunning >= WRANGLER_AT_ONCE) await new Promise((go) => wranglerWaiting.push(go));
+  wranglerRunning += 1;
+  try {
+    return await task();
+  } finally {
+    wranglerRunning -= 1;
+    wranglerWaiting.shift()?.();
+  }
+}
+
 export async function connect(text) {
   if (text.driver === 'pg') {
     if (!text.databaseUrl)
@@ -321,7 +337,7 @@ export async function connect(text) {
   if (text.persist && !text.remote) base.push('--persist-to', text.persist);
   const wr = async (extra) => {
     try {
-      const out = await run('npx', [...base, ...extra]);
+      const out = await oneWranglerAtATime(() => run('npx', [...base, ...extra]));
       return JSON.parse(out.slice(out.search(/^\[\s*$/m))); // skip any warning lines before the JSON
     } catch (error) {
       const msg = String(error.message)

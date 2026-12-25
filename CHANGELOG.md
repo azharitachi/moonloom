@@ -2,6 +2,11 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.29.3
+
+- Console: the page no longer asks for every store's status at the same moment (three at a time), and the Console starts at most two wrangler programs at once. Before, a list of many stores could use up all the browser connections and the processor, and other screens stayed blank for half a minute.
+- Tests (Console): the made-up stores answer their status at once instead of starting wrangler; screens are watched until they draw, even when the page loads itself again; the WhatsApp credits check loads the page before opening the store; the restaurant journey no longer needs the dish photos from outside the project.
+
 ## 1.29.2
 
 - Console: while "Open admin" waits for the store, the new tab says "Signing you in to the store admin…" instead of staying blank.

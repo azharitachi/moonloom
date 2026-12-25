@@ -68,13 +68,21 @@ section('restaurant-journey', async (page) => {
       fullPage: full,
     });
   };
+  // The dish photos used for the screenshots live outside the project; without them a plain small picture stands in.
+  const PLAIN_PHOTO = Buffer.from(
+    '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+    'base64',
+  );
+  const photo = (file) => {
+    try {
+      return readFileSync(`/tmp/dish/${file}`);
+    } catch {
+      return PLAIN_PHOTO;
+    }
+  };
   const upload = async (file) => {
     const form = new FormData();
-    form.append(
-      'file',
-      new Blob([readFileSync(`/tmp/dish/${file}`)], { type: 'image/jpeg' }),
-      file,
-    );
+    form.append('file', new Blob([photo(file)], { type: 'image/jpeg' }), file);
     const response = await fetch(`${BASE}/api/admin/uploads`, {
       method: 'POST',
       headers: {
