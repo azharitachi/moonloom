@@ -94,7 +94,7 @@ function whyItFailed(all) {
 }
 
 // Runs a program and streams each line of its output to log(). Resolves with all of stdout, rejects with the tail of the output.
-export function run(cmd, args, { cwd = root, input, log, env: extra = {} } = {}) {
+export function run(cmd, args, { cwd = root, input, log, env: extra = {}, timeout = 0 } = {}) {
   return new Promise((resolve, reject) => {
     const currentTool = tool(cmd, args);
     const child = spawn(currentTool.cmd, currentTool.args, {
@@ -131,8 +131,22 @@ export function run(cmd, args, { cwd = root, input, log, env: extra = {} } = {})
       all += event;
       feed(String(event));
     });
-    child.on('error', (event) => reject(new Error(`Could not start ${cmd}: ${event.message}`)));
+    // Optional: stop a program that takes too long (for example when the network is unreachable).
+    // Answer at once: a helper started by the program can keep its output open long after it is stopped.
+    const timer = timeout
+      ? setTimeout(() => {
+          child.kill();
+          const error = new Error(`${cmd} timed out after ${Math.round(timeout / 1000)} seconds`);
+          error.output = all;
+          reject(error);
+        }, timeout)
+      : null;
+    child.on('error', (event) => {
+      clearTimeout(timer);
+      reject(new Error(`Could not start ${cmd}: ${event.message}`));
+    });
     child.on('close', (code) => {
+      clearTimeout(timer);
       if (buf.trim() && log) log(buf.replace(ANSI, '').trimEnd());
       if (code === 0) resolve(out);
       else {
@@ -262,6 +276,22 @@ export const describeTarget = (text) =>
     ? 'Postgres'
     : `Cloudflare D1 "${text.d1Name}" (${text.remote ? 'REMOTE - the live database' : 'local'})${text.config ? `, ${text.config}` : ''}`;
 
+// Starting wrangler takes seconds of processor time. Run only a few at once, so that a screen asking about many stores
+// at the same moment queues them instead of making the whole computer (and every other screen) crawl.
+const WRANGLER_AT_ONCE = 2;
+let wranglerRunning = 0;
+const wranglerWaiting = [];
+async function oneWranglerAtATime(task) {
+  if (wranglerRunning >= WRANGLER_AT_ONCE) await new Promise((go) => wranglerWaiting.push(go));
+  wranglerRunning += 1;
+  try {
+    return await task();
+  } finally {
+    wranglerRunning -= 1;
+    wranglerWaiting.shift()?.();
+  }
+}
+
 export async function connect(text) {
   if (text.driver === 'pg') {
     if (!text.databaseUrl)
@@ -307,7 +337,7 @@ export async function connect(text) {
   if (text.persist && !text.remote) base.push('--persist-to', text.persist);
   const wr = async (extra) => {
     try {
-      const out = await run('npx', [...base, ...extra]);
+      const out = await oneWranglerAtATime(() => run('npx', [...base, ...extra]));
       return JSON.parse(out.slice(out.search(/^\[\s*$/m))); // skip any warning lines before the JSON
     } catch (error) {
       const msg = String(error.message)

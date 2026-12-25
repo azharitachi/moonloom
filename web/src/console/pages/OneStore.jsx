@@ -31,6 +31,14 @@ const TABS = [
 async function openAdmin(base) {
   const tab = window.open('', '_blank'); // opened now, filled in below, so the browser does not block it
   try {
+    // say what is happening while the store is asked for the code (this can take several seconds)
+    tab?.document?.write(
+      '<title>Opening the admin…</title><body style="font:16px system-ui;margin:3rem;color:#334">Signing you in to the store admin… this can take a few seconds.</body>',
+    );
+  } catch {
+    /* the tab is not ours to write to: leave it blank */
+  }
+  try {
     const { code, by } = await api('POST', `/api/customers/${base.slug}/open-admin`);
     const url = `${base.url}/admin/impersonate#code=${code}&by=${encodeURIComponent(by)}`;
     if (tab) tab.location.href = url;

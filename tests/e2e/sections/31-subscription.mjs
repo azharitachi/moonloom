@@ -118,7 +118,13 @@ section('subscription', async (page, browser) => {
       await adminLogin(page);
       await page.waitForURL(/\/admin$/);
       script('expire');
-      await page.getByRole('link', { name: 'Orders' }).first().click();
+      // The page may already have noticed the ended subscription on its own and gone to the sign-in page,
+      // so a missing link is fine: what counts is where the admin ends up.
+      await page
+        .getByRole('link', { name: 'Orders' })
+        .first()
+        .click({ timeout: 4000 })
+        .catch(() => {});
       await page.waitForURL(/\/admin\/login/);
       await page.locator('.sub-ended').waitFor();
     },

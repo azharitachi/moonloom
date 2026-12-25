@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { stockApi } from '../../api/stockApi.js';
 import { useDebounce } from '../../../shared/hooks/useDebounce.js';
 import { variantText } from '../../../shared/lib/options.js';
@@ -88,19 +88,25 @@ export function ItemPicker({
   const dq = useDebounce(query, 250);
   const [list, setList] = useState({ items: [], total: 0, page: 0, busy: true });
   const [have, setHave] = useState({});
+  const latest = useRef(0);
   const load = (page, replace) => {
+    const mine = ++latest.current; // an older answer must not replace a newer one
     setList((current) => ({ ...current, busy: true }));
-    return stockApi
-      .items({ ...scope, q: dq.trim(), page, limit: PAGE })
-      .then((result) =>
+    const ask = () => stockApi.items({ ...scope, q: dq.trim(), page, limit: PAGE });
+    return ask()
+      .catch(() => ask()) // one more try: a single failed request should not look like "no product matches"
+      .then((result) => {
+        if (mine !== latest.current) return;
         setList((current) => ({
           items: replace ? result.items : [...current.items, ...result.items],
           total: result.total ?? result.items.length,
           page,
           busy: false,
-        })),
-      )
-      .catch(() => setList({ items: [], total: 0, page, busy: false }));
+        }));
+      })
+      .catch(() => {
+        if (mine === latest.current) setList({ items: [], total: 0, page, busy: false });
+      });
   };
   useEffect(() => {
     load(1, true);

@@ -49,14 +49,33 @@ export const statusOf = (slug) => appState.st.get(slug)?.status;
 export const baseOf = (customer) => (customer.live ? customer.url : customer.local) || '';
 
 const pendingFetch = new Set();
+// A browser keeps only six connections open to one address. Each store's status can take several seconds, so asking
+// for every store at once would use all six and make every other screen wait behind them. Ask for three at a time.
+const AT_ONCE = 3;
+let asking = 0;
+const queue = [];
+const nextInLine = () => {
+  while (asking < AT_ONCE && queue.length) {
+    asking += 1;
+    queue.shift()();
+  }
+};
+const inLine = () =>
+  new Promise((go) => {
+    queue.push(go);
+    nextInLine();
+  });
 export async function fetchStatus(slug, fresh) {
   if (pendingFetch.has(slug)) return;
   pendingFetch.add(slug);
+  await inLine();
   try {
     appState.st.set(slug, await api('GET', `/api/customers/${slug}${fresh ? '?fresh=1' : ''}`));
   } catch (error) {
     appState.st.set(slug, { status: { ok: false, error: error.message }, support: {} });
   }
+  asking -= 1;
+  nextInLine();
   pendingFetch.delete(slug);
   emit();
 }

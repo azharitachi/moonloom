@@ -2,6 +2,21 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.29.3
+
+- Console: the page no longer asks for every store's status at the same moment (three at a time), and the Console starts at most two wrangler programs at once. Before, a list of many stores could use up all the browser connections and the processor, and other screens stayed blank for half a minute.
+- Tests (Console): the made-up stores answer their status at once instead of starting wrangler; screens are watched until they draw, even when the page loads itself again; the WhatsApp credits check loads the page before opening the store; the restaurant journey no longer needs the dish photos from outside the project.
+
+## 1.29.2
+
+- Console: while "Open admin" waits for the store, the new tab says "Signing you in to the store admin…" instead of staying blank.
+- Tests: the subscription check no longer depends on clicking a link the page may already have left, and the price slider check refocuses the handle after the list settles (both were timing-dependent on slower machines).
+
+## 1.29.1
+
+- Tests: the restaurant journey section left the browser at phone size, which broke the next section (subscription). It now restores the desktop size.
+- The Console Setup screen no longer hangs when Cloudflare cannot be reached: the two `wrangler` checks stop after 8 to 10 seconds and report "not connected".
+
 ## 1.29.0
 
 - **Sign in as (store).** The store admin can work as any of their own people: team members, branch managers, warehouse managers, cashiers and pharmacists. Each kind appears only when its feature is switched on, and people whose access was removed are not listed. Find it under the people icon in the admin sidebar, or "Sign in as…" on the Team page. A bar at the bottom of the screen says who you are working as and has "Return to my account".

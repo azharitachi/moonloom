@@ -54,9 +54,12 @@ section('price-slider', async (page) => {
     async () => {
       await thumb(0).focus();
       await page.keyboard.press('End');
-      const [min, max] = bounds();
       const low = Number(await thumb(0).getAttribute('aria-valuenow'));
-      ok(low <= Number(await thumb(1).getAttribute('aria-valuenow')), `crossed? ${min} ${max}`);
+      const high = Number(await thumb(1).getAttribute('aria-valuenow'));
+      ok(low <= high, `crossed? ${low} ${high}`);
+      // let the list settle (the filter is applied a moment after the last key), then press Home on the handle
+      await page.waitForTimeout(1200);
+      await thumb(0).focus();
       await page.keyboard.press('Home');
       await page.waitForFunction(() => !location.search.includes('minPrice='));
     },

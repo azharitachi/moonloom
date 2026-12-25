@@ -351,6 +351,26 @@ async function openAs(who, hash = '', size = { width: 1280, height: 900 }) {
     },
   });
   const page = await context.newPage();
+  // The made-up stores have no database to ask. Asking would start wrangler once per store, which on a small computer
+  // (a CI runner) uses all the processor for half a minute and leaves every screen blank. So a store's status is answered
+  // here at once; the tests that need a particular status set their own answer, which takes precedence.
+  await page.route(/\/api\/customers\/[a-z0-9-]+(\?.*)?$/, (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    return route.fulfill({
+      json: {
+        status: {
+          ok: true,
+          managed: true,
+          active: true,
+          daysLeft: 200,
+          startedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 200 * 864e5).toISOString(),
+          usage: {},
+        },
+        support: {},
+      },
+    });
+  });
   page.on('pageerror', (error) => pageErrors.push(`${who}: ${error.message}`));
   await page.goto(`${BASE}/#${key}`);
   await page.waitForSelector('#main', { timeout: 15000 });
@@ -462,13 +482,15 @@ await run('console-screens', async () => {
   const page = await openAs('owner');
   for (const screen of screens)
     await step(page, `the owner opens "${screen || 'overview'}" without an error`, async () => {
+      // The page may load itself again while the screen opens (that throws inside a plain wait), so look at the
+      // screen again and again until it has something to show.
       await page.evaluate((value) => (location.hash = `#/${value}`), screen);
-      await page
-        .waitForFunction(() => document.querySelector('#main').innerText.trim().length > 20, null, {
-          timeout: 30000,
-        })
-        .catch(() => {});
-      const shown = await text(page);
+      const until = Date.now() + 60000;
+      let shown = '';
+      while (Date.now() < until && shown.length <= 20) {
+        shown = await text(page).catch(() => '');
+        if (shown.length <= 20) await page.waitForTimeout(300);
+      }
       ok(shown.length > 20, 'the screen is empty');
       ok(
         !/Not found|Cannot read properties|undefined/.test(shown),
@@ -826,10 +848,13 @@ await run('console-screens', async () => {
         },
       }),
     );
-    await page.evaluate(() => (location.hash = '#/store/wa-demo/subscription'));
+    // load the page first, so it knows the made-up store; going to the store before that sends it back to the overview
+    await page.evaluate(() => (location.hash = '#/'));
     await page.reload();
+    await page.getByText('WhatsApp Demo').first().waitFor({ timeout: 40000 });
+    await page.evaluate(() => (location.hash = '#/store/wa-demo/subscription'));
     const row = page.locator('.frow', { hasText: 'WhatsApp messages' });
-    await row.waitFor();
+    await row.waitFor({ timeout: 40000 });
     const summary = await row.innerText();
     ok(/84 credits left/.test(summary), `the row shows the balance: ${summary}`);
     ok(/60 carried over/.test(summary), 'and what carried over');
@@ -2592,7 +2617,13 @@ const failed = results.filter((item) => !item.pass);
 const mine = results.filter((item) => item.section?.startsWith('console-') || !item.section);
 console.log(`\n${mine.length - failed.length}/${mine.length} Console checks passed`);
 if (failed.length) {
-  console.log(serverLog.join('').slice(-1500));
+  console.log(`\nServer log (last lines):\n${serverLog.join('').slice(-1500)}`);
+  // Last, so it is the first thing seen at the bottom of a long log
+  console.log('\nFailed checks:');
+  for (const item of failed)
+    console.log(
+      `  ✗ ${item.name}\n      ${item.error ?? ''}\n      screenshot: ${item.shot ?? ''}`,
+    );
   process.exit(1);
 }
 void REPORT;

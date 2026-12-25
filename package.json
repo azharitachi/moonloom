@@ -1,10 +1,9 @@
 {
   "name": "moonloom-store",
-  "version": "1.29.0",
+  "version": "1.29.3",
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks || true",
     "test": "node tests/run-unit.mjs",
     "dev": "npm run dev:api",
     "dev:api": "wrangler dev",
