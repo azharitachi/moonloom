@@ -1,0 +1,94 @@
+/* The shopper's account wears the admin's look (admin-theme.css: layout, sizes, side menu, cards) in the store's own colours
+   and fonts. useAccountArea() sets data-area="admin" and data-look="store"; the admin tokens that are not store colours are
+   rebuilt here from the store's colours, so the area follows the store's palette in light and dark mode. */
+html[data-area='admin'][data-look='store'] {
+  --font-body: initial; /* "initial" makes the var() fallback in base.css apply: the shop's own font */
+  --font-head: initial;
+  --wash: color-mix(in srgb, var(--bg) 55%, var(--surface));
+  --line-2: color-mix(in srgb, var(--line), var(--ink) 14%);
+  --faint: color-mix(in srgb, var(--muted) 70%, var(--bg));
+  --side: color-mix(in srgb, var(--primary-2, var(--primary)) 28%, #0b0910);
+  --side-2: color-mix(in srgb, var(--primary-2, var(--primary)) 44%, #0b0910);
+  --side-ink: #e8e3ee;
+  --side-muted: #a49cb0;
+}
+html[data-area='admin'][data-look='store'][data-mode='dark'] {
+  --side: color-mix(in srgb, var(--bg) 55%, #000);
+  --side-2: color-mix(in srgb, var(--surface) 75%, #000);
+}
+html[data-look='store'] .avatar-sm {
+  background: var(--primary);
+}
+
+.acs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.acs-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.acs-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.acs-card h2 {
+  margin: 0;
+}
+.acs-card p {
+  margin: 0;
+}
+.acs-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.acs-order > div:first-child {
+  display: grid;
+}
+button.stat {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.stat:hover {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--line));
+}
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.tab .nav-count {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 4px);
+  margin: 0;
+  font-style: normal;
+}
+.acs-full {
+  grid-column: 1 / -1;
+}
+.more-grid .more-item {
+  width: 100%;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (max-width: 899px) {
+  /* an odd last tile fills the row instead of leaving a hole */
+  html[data-look='store'] .stats > .stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+html[data-look='store'] .more-grid {
+  margin-bottom: 10px;
+}

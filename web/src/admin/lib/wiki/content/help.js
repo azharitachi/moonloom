@@ -1,0 +1,320 @@
+export const help = [
+  {
+    slug: 'product-not-visible',
+    title: 'A product is not showing in the store',
+    category: 'help',
+    minutes: 3,
+    context: [],
+    summary: 'A checklist for when a product, or a category of them, does not appear for shoppers.',
+    keywords: [
+      'missing',
+      'not showing',
+      'cannot find product',
+      'hidden',
+      'disappeared',
+      'invisible',
+      'not visible',
+      'not appearing',
+    ],
+    related: ['stock', 'filters', 'categories'],
+    body: [
+      { p: 'Go through these in order; the cause is nearly always one of them.' },
+      {
+        steps: [
+          '**Show in store** is off. Open the product and check the Visibility section.',
+          'The product has **no category**, or its category is hidden (Categories → Show in store).',
+          'It has **no variants**. A product with no variants cannot be bought and shows as unavailable.',
+          'All variants have **stock 0**. It will show as Sold out rather than disappear.',
+          'The shopper has a **filter selected**. A product with no tag for that filter is filtered out. Clear the filters, or tag the product under Filters & attributes.',
+          'You are looking at a **cached page**. Reload the shop with Ctrl+Shift+R.',
+        ],
+      },
+      {
+        tip: 'Open the shop with **View store**, search for the product by name with the search box. If it is found there but not on the home page, check whether a home row (Appearance → Home page) is set to show it.',
+      },
+    ],
+  },
+  {
+    slug: 'checkout-problems',
+    title: 'A customer cannot place an order',
+    category: 'help',
+    minutes: 3,
+    context: [],
+    summary: 'The messages customers see at checkout and what to do about each.',
+    keywords: [
+      'checkout',
+      'cannot order',
+      'error',
+      'out of stock',
+      'order failed',
+      'too many orders',
+      'captcha',
+      'cart problem',
+    ],
+    related: ['stock', 'delivery-fees', 'coupon-codes'],
+    body: [
+      {
+        table: {
+          head: ['What the customer sees', 'Why', 'What to do'],
+          rows: [
+            [
+              'An item is no longer available / not enough stock',
+              'Stock ran out or the quantity is above what you have.',
+              "Check the variant's stock and restock if you have more.",
+            ],
+            [
+              'Quantity limit',
+              'A single line can hold up to 20 units.',
+              'Tell the customer to place a second order, or contact you.',
+            ],
+            [
+              'Too many orders from this connection',
+              'The hourly order limit per address was reached.',
+              'The limit is set by whoever deploys the shop (ORDER_LIMIT_PER_HOUR). Ask them to raise or remove it.',
+            ],
+            [
+              'A field is red after pressing Place order',
+              'A required detail is missing or too long.',
+              'Name, phone, email, address and city are required. The phone must be a valid number.',
+            ],
+            [
+              'Promo code message',
+              'Not valid, expired, used up, or the minimum order is not reached.',
+              'See [A discount is not applying](/admin/help/discount-not-applying).',
+            ],
+          ],
+        },
+      },
+    ],
+  },
+  {
+    slug: 'import-errors',
+    title: 'Import errors explained',
+    category: 'help',
+    minutes: 3,
+    level: 'Intermediate',
+    context: [],
+    summary: 'What each message from "Check file" means and how to fix it in the workbook.',
+    keywords: [
+      'import error',
+      'check file',
+      'row',
+      'invalid',
+      'must be a number',
+      'not found',
+      'category not found',
+      'cost_price error',
+    ],
+    related: ['import-excel', 'import-columns'],
+    body: [
+      {
+        p: 'Check file lists every problem with the **sheet name and row number**, as shown in Excel. Fix them all, drop the file again and press Check file. **Import now** stays locked until the file is clean.',
+      },
+      {
+        table: {
+          head: ['Message', 'Fix'],
+          rows: [
+            ['price must be a number', 'Remove currency symbols and spaces; use digits only.'],
+            [
+              'price can be at most 10,000,000',
+              'Same limit as the product form. Check for an extra zero.',
+            ],
+            [
+              'cost_price must be a whole number from 0 to 10,000,000',
+              'A purchase price cannot be negative or have decimals. Leave blank to keep the saved one.',
+            ],
+            [
+              'category not found',
+              'The category must be on the Categories sheet (name or slug) or already exist.',
+            ],
+            [
+              'product not found (Variants sheet)',
+              'The product column must match a product name or slug from the Products sheet.',
+            ],
+            [
+              'too many rows / file too large',
+              '5,000 rows per sheet and 5 MB per file. Split the file.',
+            ],
+            [
+              "We couldn't use that file",
+              'It is not a normal .xlsx file. Re-save it from Excel as "Excel Workbook (.xlsx)".',
+            ],
+          ],
+        },
+      },
+    ],
+  },
+  {
+    slug: 'profit-looks-wrong',
+    title: 'The profit figure looks wrong',
+    category: 'help',
+    minutes: 3,
+    context: [],
+    summary: 'Why profit may be lower, higher or smaller than you expect.',
+    keywords: [
+      'profit wrong',
+      'margin',
+      'zero profit',
+      'missing cost',
+      'dashboard numbers',
+      'not counted',
+    ],
+    related: ['purchase-price-profit', 'dashboard'],
+    body: [
+      {
+        list: [
+          '**Fewer orders counted than expected.** Any order containing an item with no purchase price is left out. Add the missing purchase prices (the dashboard tells you how many products lack one) and future orders will count. Past orders keep the cost they were placed with.',
+          '**Profit is lower than price − cost.** Promotions and coupons reduce what the customer paid. That is real money you did not receive.',
+          '**An old order shows a different cost than today.** Each order remembers the cost at the time of sale.',
+          '**A cancelled order is missing.** Cancelled orders are not included in revenue or profit.',
+          '**The period.** Check the All time / 7 / 30 / 90 days selector at the top.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'discount-not-applying',
+    title: 'A discount is not applying',
+    category: 'help',
+    minutes: 3,
+    context: [],
+    summary: 'Find out why a sale, bundle or coupon is not changing the price.',
+    keywords: [
+      'discount not working',
+      'code not working',
+      'coupon invalid',
+      'sale not showing',
+      'bundle not applying',
+      'wrong price',
+      'promotion missing',
+    ],
+    related: ['promotions', 'coupon-codes', 'how-discounts-combine'],
+    body: [
+      { p: 'Open the promotion in [Promotions](/admin/promotions) and check each line.' },
+      {
+        table: {
+          head: ['Check', 'Why it matters'],
+          rows: [
+            [
+              'Status says **Live**',
+              'It may be Scheduled (starts later), Ended, Switched off or Used up.',
+            ],
+            ['Starts / Ends dates', "Times use the computer's clock where you saved it."],
+            [
+              'The right product and **variant**',
+              'A variant sale only discounts that exact size and colour.',
+            ],
+            ['Has a **code**', 'Then it only applies when the shopper types the code.'],
+            ['**Minimum order**', 'A code does nothing below the minimum.'],
+            [
+              'Bundle is **complete**',
+              'Every item of the bundle must be in the cart in the right quantity.',
+            ],
+            [
+              'A **better offer** exists',
+              'Only the best single offer per item applies. See [How discounts combine](/admin/help/how-discounts-combine).',
+            ],
+          ],
+        },
+      },
+    ],
+  },
+  {
+    slug: 'field-limits',
+    title: 'Field limits',
+    category: 'help',
+    minutes: 2,
+    level: 'Beginner',
+    context: [],
+    summary:
+      'The maximum length or value of each field, so you know when a form will refuse input.',
+    keywords: [
+      'limit',
+      'maximum',
+      'max length',
+      'characters',
+      'too long',
+      'too big',
+      'character count',
+    ],
+    related: ['add-product', 'promotions'],
+    body: [
+      {
+        p: 'Boxes show a live counter as you approach the limit and turn red when a number is too big. The server checks the same limits, so nothing can sneak past.',
+      },
+      {
+        table: {
+          head: ['Field', 'Limit'],
+          rows: [
+            ['Product name', '150 characters'],
+            ['Description', '4,000 characters'],
+            ['SKU', '60 characters'],
+            ['Size / colour text', '30 / 40 characters'],
+            ['Prices', 'up to 10,000,000'],
+            ['Stock per variant', 'up to 100,000'],
+            ['Variants per product', '100'],
+            ['Photos per product', '8'],
+            ['Category name', '80 characters'],
+            ['Filter name / each value', '40 characters'],
+            ['Filter values', '80 per filter'],
+            ['Promotion name / note / badge', '80 / 200 / 20 characters'],
+            ['Promo code', '3 to 30 characters'],
+            ['Percent off', 'up to 95'],
+            ['Delivery fee', 'up to 100,000'],
+            ['WhatsApp number', '7 to 15 digits'],
+          ],
+        },
+      },
+    ],
+  },
+  {
+    slug: 'glossary',
+    title: 'Glossary',
+    category: 'help',
+    minutes: 2,
+    context: [],
+    summary: 'Plain-English meanings of every term used in the admin.',
+    keywords: [
+      'glossary',
+      'definition',
+      'terms',
+      'what does mean',
+      'dictionary',
+      'sku',
+      'margin',
+      'variant',
+    ],
+    related: ['welcome'],
+    body: [
+      {
+        widget: 'glossary',
+        terms: [
+          ['Badge', 'The small label on a product card from a promotion, like "EID SALE".'],
+          ['Bundle', 'A set of products sold together at a lower price.'],
+          ['Category', 'The main group a product belongs to. Shoppers browse by it.'],
+          [
+            'Compare price',
+            'The crossed-out "was" price shown beside the selling price. Also called Price before discount.',
+          ],
+          ['Coupon code', 'A word the shopper types to get a promotion.'],
+          ['Draft', 'A product with **Show in store** switched off.'],
+          ['Filter', 'A way for shoppers to narrow the list: Brand, Size, Price…'],
+          [
+            'Margin',
+            'Profit as a share of the selling price. Profit 3,000 on a 45,000 sale is a 6.7% margin.',
+          ],
+          [
+            'Purchase price',
+            'What an item costs you. Also called cost price. Customers never see it.',
+          ],
+          ['Promotion', 'A discount that runs for a period: sale, bundle or order discount.'],
+          ['Rail', 'A horizontal row of products on the home page.'],
+          ['Selling price', 'What the customer pays for one item.'],
+          ['SKU', 'Your own code for a variant, for example HOODIE-BLK-M. Optional.'],
+          ['Slug', 'The web-address part of a product or category, like nova-x1-5g.'],
+          ['Variant', 'One buyable combination of options (size and colour), with its own stock.'],
+        ],
+      },
+    ],
+  },
+];

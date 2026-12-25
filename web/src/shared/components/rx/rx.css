@@ -1,0 +1,151 @@
+.rx-file {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.rx-file img {
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line, #ddd);
+  background: #fff;
+  object-fit: contain;
+}
+.rx-file iframe {
+  width: 100%;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 10px;
+  background: #fff;
+}
+.rx-file-msg {
+  min-height: 60px;
+  display: grid;
+  place-items: center;
+}
+.rx-box {
+  display: grid;
+  gap: 12px;
+}
+.rx-saved {
+  display: grid;
+  gap: 8px;
+}
+.rx-pick {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.rx-pick.on {
+  border-color: var(--accent, #111);
+  background: color-mix(in srgb, var(--accent, #111) 6%, transparent);
+}
+.rx-pick input {
+  margin-top: 4px;
+}
+.rx-drop {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
+  padding: 18px 12px;
+  border: 2px dashed var(--line, #bbb);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.rx-drop input {
+  display: none;
+}
+.rx-drop:focus-within {
+  outline: 2px solid var(--accent, #111);
+  outline-offset: 2px;
+}
+.rx-thumb {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.rx-thumb img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line, #ddd);
+}
+.rx-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 520px) {
+  .rx-two {
+    grid-template-columns: 1fr;
+  }
+}
+.rx-chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.rx-chip.pending {
+  background: #fff3cd;
+  color: #7a5b00;
+}
+.rx-chip.approved {
+  background: #d9f2e1;
+  color: #135c2a;
+}
+.rx-chip.rejected {
+  background: #fbdcdc;
+  color: #8a1c1c;
+}
+.rx-desk {
+  display: grid;
+  gap: 14px;
+}
+.rx-row {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 12px;
+  text-align: left;
+  background: none;
+  cursor: pointer;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+}
+.rx-row:hover,
+.rx-row:focus-visible {
+  border-color: var(--accent, #111);
+}
+.rx-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rx-items {
+  margin: 0;
+  padding-left: 18px;
+}
+.rx-items .flag {
+  font-weight: 600;
+}
+@media print {
+  .rx-noprint {
+    display: none !important;
+  }
+  .admin-side,
+  .tabbar,
+  .admin-top,
+  header {
+    display: none !important;
+  }
+}

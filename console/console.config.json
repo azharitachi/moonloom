@@ -1,0 +1,12 @@
+{
+  "_help": "How often the Console page asks the server for news, in milliseconds (1000 = 1 second). Smallest accepted: 1000. A missing or wrong value falls back to the one shown here. Changes apply when the page is reloaded; after editing, reload the Console (online: redeploy it).",
+  "polling": {
+    "jobStatus": 5000,
+    "storeLog": 5000,
+    "approvals": 8000,
+    "contracts": 20000,
+    "contractPanel": 15000,
+    "indexStatus": 20000,
+    "sessionCheck": 15000
+  }
+}

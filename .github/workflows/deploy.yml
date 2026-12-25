@@ -1,0 +1,50 @@
+name: Deploy Console to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - run: npm ci
+
+      # Docker is preinstalled on the runner; the script builds the container image with it.
+      # --keep-login updates the already-online Console and keeps its email, password and keys.
+      # --name is needed because the runner has no record of the online Console (it lives in customers/, which is not in git).
+      # Turnstile keys are optional: when both are empty the script leaves the keys already saved in the Console untouched.
+      - name: Deploy the Console
+        env:
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+        run: >
+          npm run cloud:console-sync --
+          --keep-login
+          --name=moonloom-console
+          --account="$CLOUDFLARE_ACCOUNT_ID"
+          --turnstile-site-key="$TURNSTILE_SITE_KEY"
+          --turnstile-secret="$TURNSTILE_SECRET"

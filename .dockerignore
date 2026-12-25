@@ -1,0 +1,24 @@
+node_modules
+web/node_modules
+web/dist
+customers
+.wrangler
+.e2e-state
+e2e-report
+cloud/*.generated.*
+.dev.vars
+.git
+wrangler.*.toml
+# not needed by the online console: keeps the image (and every push to Cloudflare's registry) smaller
+site
+docs
+*.zip
+*.md
+tests/e2e
+Dockerfile*
+.github
+.vscode
+coverage
+**/.DS_Store
+**/*.log
+console/ui/dist

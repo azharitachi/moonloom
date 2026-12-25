@@ -1,0 +1,11 @@
+node_modules
+web/node_modules
+web/dist
+customers
+.wrangler
+.e2e-state
+e2e-report
+cloud/*.generated.*
+.dev.vars
+.git
+wrangler.*.toml

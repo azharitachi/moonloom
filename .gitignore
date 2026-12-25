@@ -1,0 +1,18 @@
+node_modules
+.dev.vars
+.wrangler
+web/dist
+db/seed.sql
+.e2e-state
+e2e-report
+
+# one wrangler file + record per customer (scripts/onboard-customer.mjs)
+wrangler.*.toml
+customers/
+cloud/*.generated.*
+site/dist
+site/generated
+console/ui/dist
+site/dist
+
+.DS_Store

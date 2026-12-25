@@ -1,0 +1,49 @@
+# Copy to .dev.vars for local development (never commit .dev.vars).  cp .dev.vars.example .dev.vars
+# wrangler dev reads this file. In production set the same names as Worker secrets / vars (wrangler secret put NAME).
+
+# ---- Required ----------------------------------------------------------------------------------------------
+# Signs login tokens. Use a long random string:  openssl rand -hex 32
+JWT_SECRET=change-this-to-a-long-random-string
+
+# ---- Database ----------------------------------------------------------------------------------------------
+# Default is the local D1 database (nothing to set). To run the app on Postgres (Neon) instead:
+# DB_DRIVER=postgres
+# DATABASE_URL=postgres://user:pass@ep-xxxx.neon.tech/neondb?sslmode=require
+#
+# Used by the sync script (npm run db:sync:*) and db:pg:apply. The sync script connects with the normal
+# "pg" driver, so a plain local Postgres works too, e.g. postgres://postgres@localhost:5432/moonloom
+# DATABASE_URL=...
+# D1_NAME=moonloom          # D1 database name for the sync script (default: database_name in wrangler.toml)
+
+# ---- Admin account (only read by scripts/seed.mjs when it creates db/seed.sql) ---------------------------------
+# ADMIN_EMAIL=admin@moonloom.pk
+# ADMIN_PASSWORD=ChangeMe123!     # change it after the first login
+
+# ---- Email (Resend). Get a key at resend.com, verify your domain, then set the From address in Admin -> Email.
+# RESEND_API_KEY=re_xxxxxxxx
+# PUBLIC_URL=https://shop.example.com   # optional: used for links inside emails; defaults to the site address
+
+# ---- Security (all optional; defaults are the safe choice) -------------------------------------------------------
+# Only the store app may create/change data. Requests must come from this site (or any origin listed here)
+# and carry a short-lived token that only the app can obtain. Set to "off" to disable a check.
+# APP_ORIGINS=https://www.example.com,https://example.com
+# GUARD_ADMIN_WRITES=on     # every admin POST/PUT/PATCH/DELETE: products, categories, filters, import, settings...
+# GUARD_ORDERS=on           # POST /api/orders
+# APP_SECRET=...            # signs the app token (defaults to JWT_SECRET)
+# ORDER_LIMIT_PER_HOUR=10   # max orders per IP address per hour (0 = unlimited)
+# TURNSTILE_SITE_KEY=...    # Cloudflare Turnstile CAPTCHA at checkout (free). Needs both keys.
+# TURNSTILE_SECRET=...
+
+# ---- Browser tests (npm run e2e) ---------------------------------------------------------------------------------
+# The test runner starts its own server and passes its own settings: nothing needs to be set here.
+# To test a server you started yourself (an EMPTY test store): E2E_URL=http://localhost:8787 node tests/e2e.mjs
+# E2E_PORT=8799             # port used by npm run e2e
+# ADMIN_EMAIL / ADMIN_PASSWORD above are used to log in as admin in the tests.
+
+# ---- Selling as a service (scripts/onboard-customer.mjs, scripts/subscription.mjs) --------------------------------
+# Shown to a customer's admin when their subscription has ended. You can also pass them as --support-* flags.
+# SUPPORT_NAME=Moonloom Support
+# SUPPORT_EMAIL=help@yourcompany.com
+# SUPPORT_PHONE=+92 300 0000000
+# SUPPORT_WHATSAPP=+92 300 0000000
+# SUPPORT_HOURS=Mon-Sat, 10am-7pm

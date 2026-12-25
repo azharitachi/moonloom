@@ -1,0 +1,44 @@
+name = "moonloom-store"
+main = "api/index.js"
+compatibility_date = "2025-09-01"
+
+# React build is served by the same Worker. Only /api/* runs Worker code first;
+# everything else is a static asset (or the SPA index.html fallback).
+[assets]
+directory = "./web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# --- Database -------------------------------------------------------------
+# DB_DRIVER = "d1"       -> uses the D1 binding below
+# DB_DRIVER = "postgres" -> uses DATABASE_URL (Neon). Set it as a secret:
+#                           wrangler secret put DATABASE_URL
+[vars]
+DB_DRIVER = "d1"
+# PUBLIC_URL = "https://shop.example.com"   # optional, base for links in emails
+# IMPORT_PICTURE_LIMIT = "2000"           # Workers Paid only: pictures one Excel import may copy into R2 (default 40)
+# Security (see README): APP_ORIGINS, GUARD_ADMIN_WRITES, GUARD_ORDERS, ORDER_LIMIT_PER_HOUR, TURNSTILE_SITE_KEY
+# Secrets: wrangler secret put JWT_SECRET / APP_SECRET / TURNSTILE_SECRET
+# Email: wrangler secret put RESEND_API_KEY
+
+# Sends FBR invoices that are waiting (FBR was unreachable). Harmless when FBR is not used.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "moonloom"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "db/migrations"
+
+# Optional: product image uploads from the admin panel
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "moonloom-media"
+
+# Large-shop mode (CATALOG_MODE = "indexed") keeps search answers in Workers KV. The Console makes the namespace and adds
+# this binding to a store's own settings file when large-shop mode is switched on; it is optional.
+# [[kv_namespaces]]
+# binding = "CACHE"
+# id = "REPLACE_WITH_KV_ID"

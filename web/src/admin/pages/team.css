@@ -1,0 +1,39 @@
+.team-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.perm-list {
+  display: grid;
+  gap: 14px;
+}
+.perm-area {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 4px 14px 8px;
+  margin: 0;
+}
+.perm-area legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.perm-row {
+  padding: 8px 0;
+  align-items: center;
+}
+.perm-row + .perm-row {
+  border-top: 1px solid var(--line);
+}
+
+/* a form part the signed-in staff member may not change */
+.lock {
+  display: contents;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.lock > * {
+  opacity: 0.6;
+}

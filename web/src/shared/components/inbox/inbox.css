@@ -1,0 +1,87 @@
+/* Messages: the conversation panel and the lists on both sides */
+.inbox-meta {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+}
+.inbox-messages {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.inbox-messages li:not(.inbox-end) {
+  max-width: 88%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--track);
+  justify-self: start;
+}
+.inbox-messages li.mine {
+  justify-self: end;
+  background: var(--primary-soft);
+}
+.inbox-messages p {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.inbox-who {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.inbox-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.inbox-row {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  width: 100%;
+  text-align: left;
+  padding: 12px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.inbox-row:hover {
+  background: var(--track);
+}
+.inbox-row b {
+  display: block;
+}
+.inbox-row small {
+  color: var(--muted);
+}
+.inbox-row .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 7px;
+}
+.inbox-row.unread .dot {
+  background: var(--primary);
+}
+.inbox-row.unread b {
+  font-weight: 800;
+}
+.nav-count {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}

@@ -1,0 +1,43 @@
+.imp-bar {
+  position: fixed;
+  z-index: 3000;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(94vw, 640px);
+  padding: 8px 8px 8px 14px;
+  background: #1f2937;
+  color: #fff;
+  border: 2px solid #f59e0b;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  font-size: 0.9rem;
+}
+.imp-bar .imp-text {
+  min-width: 0;
+  line-height: 1.25;
+}
+.imp-bar small {
+  opacity: 0.75;
+}
+.imp-bar button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #1f2937;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .imp-bar {
+    bottom: 84px;
+    border-radius: 18px;
+  }
+}

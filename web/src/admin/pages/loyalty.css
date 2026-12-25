@@ -1,0 +1,18 @@
+.loy-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.loy-events li {
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  padding-bottom: 10px;
+}
+.loy-events li:last-child {
+  border-bottom: 0;
+}
+.loy-neg {
+  color: var(--danger, #b42318);
+}

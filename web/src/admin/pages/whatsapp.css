@@ -1,0 +1,46 @@
+.wa-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.wa-note {
+  margin: 0;
+  font-size: 0.92rem;
+}
+.wa-event {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.wa-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.wa-test .field {
+  flex: 1 1 220px;
+}
+.wa-list {
+  display: flex;
+  flex-direction: column;
+}
+.wa-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.wa-row:first-child {
+  border-top: 0;
+}
+.wa-error {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+.wa-plus {
+  color: var(--ok, #15803d);
+}
