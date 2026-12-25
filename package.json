@@ -90,7 +90,7 @@
   "dependencies": {
     "@cloudflare/containers": "^0.3.7",
     "@neondatabase/serverless": "^1.0.0",
-    "hono": "^4.6.0",
+    "hono": "^4.13.26",
     "pg": "^8.23.1",
     "wrangler": "^4.0.0"
   },
