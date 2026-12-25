@@ -2,7 +2,7 @@
 // the store workflow and the caches. Runs the real Console server (people are posed with headers, like the unit tests) with a
 // stand-in for Resend, and drives it in Chromium. `npm run e2e` runs it after the shop tests; `npm run e2e:console` runs it alone.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:http';
@@ -2615,6 +2615,7 @@ fakeResend.close();
 rmSync(dir, { recursive: true, force: true });
 const failed = results.filter((item) => !item.pass);
 const mine = results.filter((item) => item.section?.startsWith('console-') || !item.section);
+writeFileSync(`${REPORT}/console-results.json`, JSON.stringify(mine, null, 2));
 console.log(`\n${mine.length - failed.length}/${mine.length} Console checks passed`);
 if (failed.length) {
   console.log(`\nServer log (last lines):\n${serverLog.join('').slice(-1500)}`);

@@ -23,6 +23,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Scans the commits of the pull request with the rules in .gitleaks.toml
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -44,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      WRANGLER_SEND_METRICS: "false"
+      WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,8 +73,39 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - uses: actions/upload-artifact@v4
+        id: report
         if: failure()
         with:
           name: e2e-report
           path: e2e-report/
           if-no-files-found: ignore
+      # Lists the failed stage and the failed tests on the run's summary page and as annotations
+      - name: E2E report
+        if: always()
+        env:
+          ARTIFACT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: node scripts/e2e-summary.mjs
+
+  summary:
+    name: Checks summary
+    if: always()
+    needs: [pr-title, secret-scan, lint, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stage results
+        env:
+          PR_TITLE: ${{ needs.pr-title.result }}
+          SECRETS: ${{ needs.secret-scan.result }}
+          LINT: ${{ needs.lint.result }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          {
+            echo "## PR checks"
+            echo
+            echo "| Stage | Result |"
+            echo "|---|---|"
+            echo "| PR title | $PR_TITLE |"
+            echo "| Secret scan | $SECRETS |"
+            echo "| Lint | $LINT |"
+            echo "| E2E tests | $E2E |"
+          } >> "$GITHUB_STEP_SUMMARY"

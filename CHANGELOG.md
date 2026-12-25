@@ -2,6 +2,18 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.29.6
+
+- `scripts/e2e-summary.mjs`: the run summary table also names each failed check's screenshot.
+
+## 1.29.5
+
+- Shop: the filters (price slider, options) no longer disappear and come back each time the list reloads. A handle being used stays where it is and keyboard focus is kept.
+
+## 1.29.4
+
+- Tests: `tests/e2e/run.mjs` records which stage failed and the Console results are saved too; `scripts/e2e-summary.mjs` turns them into the GitHub run summary. `scripts/setup-hooks.mjs` (git hooks and the secret scanner) is added.
+
 ## 1.29.3
 
 - Console: the page no longer asks for every store's status at the same moment (three at a time), and the Console starts at most two wrangler programs at once. Before, a list of many stores could use up all the browser connections and the processor, and other screens stayed blank for half a minute.

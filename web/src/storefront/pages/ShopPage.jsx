@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Segmented from '../../shared/components/ui/Segmented.jsx';
 import { catalogApi } from '../../shared/api/catalogApi.js';
@@ -32,8 +32,12 @@ export default function ShopPage() {
     [params.toString()],
   );
   const { items, total, loading, error } = list;
-  const facets = list.first?.facets || [];
   const ready = !!list.first;
+  // While a new list is loading the filters stay as they were (they used to vanish and come back, which dropped the
+  // keyboard focus and made a handle being used disappear under the pointer).
+  const lastFacets = useRef([]);
+  if (list.first) lastFacets.current = list.first.facets || [];
+  const facets = lastFacets.current;
 
   const apply = (next) => setParams(next, { replace: true });
   const count = activeCount(params);
@@ -73,7 +77,9 @@ export default function ShopPage() {
         view={view}
       />
 
-      {top && ready && <FilterTopBar facets={facets} params={params} apply={apply} count={count} />}
+      {top && (ready || facets.length > 0) && (
+        <FilterTopBar facets={facets} params={params} apply={apply} count={count} />
+      )}
       <div className={`shop-layout${top ? ' shop-top' : ''}`}>
         {!top && (
           <aside className="shop-side hide-mobile">
