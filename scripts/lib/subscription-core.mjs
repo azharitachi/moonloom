@@ -132,10 +132,13 @@ export function run(cmd, args, { cwd = root, input, log, env: extra = {}, timeou
       feed(String(event));
     });
     // Optional: stop a program that takes too long (for example when the network is unreachable).
+    // Answer at once: a helper started by the program can keep its output open long after it is stopped.
     const timer = timeout
       ? setTimeout(() => {
-          all += `\ntimed out after ${Math.round(timeout / 1000)} seconds`;
           child.kill();
+          const error = new Error(`${cmd} timed out after ${Math.round(timeout / 1000)} seconds`);
+          error.output = all;
+          reject(error);
         }, timeout)
       : null;
     child.on('error', (event) => {

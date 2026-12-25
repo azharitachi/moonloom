@@ -2,10 +2,15 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.29.2
+
+- Console: while "Open admin" waits for the store, the new tab says "Signing you in to the store admin…" instead of staying blank.
+- Tests: the subscription check no longer depends on clicking a link the page may already have left, and the price slider check refocuses the handle after the list settles (both were timing-dependent on slower machines).
+
 ## 1.29.1
 
 - Tests: the restaurant journey section left the browser at phone size, which broke the next section (subscription). It now restores the desktop size.
-- The Console Setup screen no longer hangs when Cloudflare cannot be reached: the two `wrangler` checks stop after 15 to 20 seconds and report "not connected".
+- The Console Setup screen no longer hangs when Cloudflare cannot be reached: the two `wrangler` checks stop after 8 to 10 seconds and report "not connected".
 
 ## 1.29.0
 
