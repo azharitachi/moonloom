@@ -13,7 +13,7 @@
 // First time only:  npm run e2e:install   (downloads the Chromium the tests drive)
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { rmSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { helpIfAsked } from '../../scripts/lib/help.mjs';
 import { startFakeShopify } from '../../scripts/lib/fake-shopify.mjs';
 
@@ -22,6 +22,15 @@ helpIfAsked(import.meta.url);
 const port = process.env.E2E_PORT || '8799';
 const state = '.e2e-state';
 const passthrough = process.argv.slice(2);
+// Which stage was running when the run ended badly; scripts/e2e-summary.mjs shows it in the GitHub run summary.
+let stage = 'starting';
+for (const old of ['results', 'console-results', 'stage'])
+  rmSync(`e2e-report/${old}.json`, { force: true }); // never report the results of an earlier run
+process.on('exit', (code) => {
+  mkdirSync('e2e-report', { recursive: true });
+  if (code) writeFileSync('e2e-report/stage.json', JSON.stringify({ stage, code }));
+  else rmSync('e2e-report/stage.json', { force: true });
+});
 const sh = (cmd, args, env = {}) => {
   const currentSpawnSync = spawnSync(cmd, args, {
     stdio: 'inherit',
@@ -34,9 +43,11 @@ const sh = (cmd, args, env = {}) => {
   }
 };
 
+stage = 'building the web app';
 console.log('▸ building the web app');
 sh('npm', ['--prefix', 'web', 'run', 'build']);
 
+stage = 'creating the test database';
 console.log('▸ creating an empty test database');
 rmSync(state, { recursive: true, force: true });
 sh('node', ['scripts/seed.mjs', '--empty']);
@@ -67,6 +78,7 @@ sh('npx', [
   "UPDATE store_integrations SET couriers_enabled = 1, payments_enabled = 1, updated_at = '2026-01-01T00:00:00.000Z' WHERE id = 1;",
 ]);
 
+stage = 'starting the server';
 // A stand-in for Resend: remembers every email the app tries to send, so the tests can read them (GET /_sent).
 const mailPort = Number(port) - 1;
 const sent = [];
@@ -94,6 +106,7 @@ mailServer.listen(mailPort);
 // a pretend Shopify store for the "move from another shop" tests
 const shop = await startFakeShopify({ port: Number(port) - 2 });
 
+stage = 'starting the server';
 console.log(`▸ starting the server on port ${port}`);
 const server = spawn(
   'npx',
@@ -186,6 +199,7 @@ if (passthrough.includes('--serve')) {
   );
   await new Promise(() => {});
 }
+stage = 'running the shop browser tests';
 console.log('▸ running the browser tests\n');
 // not spawnSync: the mail stand-in above lives in this process and must keep answering while the tests run
 const status = await new Promise((resolve) => {
@@ -206,6 +220,7 @@ stop();
 // then the operator Console, which has its own server and browser tests (skipped when only some shop sections were asked for)
 let consoleStatus = 0;
 if (status === 0 && !passthrough.some((arg) => arg.startsWith('--only='))) {
+  stage = 'running the Console browser tests';
   console.log('\n▸ running the Console browser tests\n');
   consoleStatus = await new Promise((resolve) => {
     const child = spawn('node', ['tests/e2e/console.mjs', ...passthrough], { stdio: 'inherit' });
