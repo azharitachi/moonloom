@@ -58,16 +58,19 @@ jobs:
       - run: npm --prefix web ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
-      # Lists the failed stage and the failed tests on the run's summary page and as annotations
-      - name: E2E report
-        if: always()
-        run: node scripts/e2e-summary.mjs
       - uses: actions/upload-artifact@v4
+        id: report
         if: failure()
         with:
           name: e2e-report
           path: e2e-report/
           if-no-files-found: ignore
+      # Lists the failed stage and the failed tests on the run's summary page and as annotations
+      - name: E2E report
+        if: always()
+        env:
+          ARTIFACT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: node scripts/e2e-summary.mjs
 
   summary:
     name: Checks summary
