@@ -27,7 +27,7 @@ export async function setupCheck() {
   let who = '';
   let wranglerOk = false;
   try {
-    await run('npx', ['wrangler', '--version']);
+    await run('npx', ['wrangler', '--version'], { timeout: 20000 });
     wranglerOk = true;
   } catch {
     /* reported below */
@@ -36,7 +36,7 @@ export async function setupCheck() {
   let account = false;
   if (wranglerOk) {
     try {
-      who = await run('npx', ['wrangler', 'whoami']);
+      who = await run('npx', ['wrangler', 'whoami'], { timeout: 15000 });
       account =
         /associated with the email|You are logged in/i.test(who) && !/not authenticated/i.test(who);
     } catch {

@@ -231,5 +231,6 @@ section('restaurant-journey', async (page) => {
       `UPDATE store_restaurant SET enabled = 0; UPDATE product_variants SET stock = 500; UPDATE products SET is_active = 1; UPDATE categories SET is_active = 1;`,
     );
     void productsApi;
+    await page.setViewportSize(DESKTOP); // later sections expect a desktop window
   });
 });

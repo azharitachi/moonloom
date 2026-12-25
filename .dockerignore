@@ -22,4 +22,3 @@ coverage
 **/.DS_Store
 **/*.log
 console/ui/dist
-.tools

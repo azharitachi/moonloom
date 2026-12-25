@@ -2,6 +2,11 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.29.1
+
+- Tests: the restaurant journey section left the browser at phone size, which broke the next section (subscription). It now restores the desktop size.
+- The Console Setup screen no longer hangs when Cloudflare cannot be reached: the two `wrangler` checks stop after 15 to 20 seconds and report "not connected".
+
 ## 1.29.0
 
 - **Sign in as (store).** The store admin can work as any of their own people: team members, branch managers, warehouse managers, cashiers and pharmacists. Each kind appears only when its feature is switched on, and people whose access was removed are not listed. Find it under the people icon in the admin sidebar, or "Sign in as…" on the Team page. A bar at the bottom of the screen says who you are working as and has "Return to my account".

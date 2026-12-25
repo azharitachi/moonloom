@@ -94,7 +94,7 @@ function whyItFailed(all) {
 }
 
 // Runs a program and streams each line of its output to log(). Resolves with all of stdout, rejects with the tail of the output.
-export function run(cmd, args, { cwd = root, input, log, env: extra = {} } = {}) {
+export function run(cmd, args, { cwd = root, input, log, env: extra = {}, timeout = 0 } = {}) {
   return new Promise((resolve, reject) => {
     const currentTool = tool(cmd, args);
     const child = spawn(currentTool.cmd, currentTool.args, {
@@ -131,8 +131,19 @@ export function run(cmd, args, { cwd = root, input, log, env: extra = {} } = {})
       all += event;
       feed(String(event));
     });
-    child.on('error', (event) => reject(new Error(`Could not start ${cmd}: ${event.message}`)));
+    // Optional: stop a program that takes too long (for example when the network is unreachable).
+    const timer = timeout
+      ? setTimeout(() => {
+          all += `\ntimed out after ${Math.round(timeout / 1000)} seconds`;
+          child.kill();
+        }, timeout)
+      : null;
+    child.on('error', (event) => {
+      clearTimeout(timer);
+      reject(new Error(`Could not start ${cmd}: ${event.message}`));
+    });
     child.on('close', (code) => {
+      clearTimeout(timer);
       if (buf.trim() && log) log(buf.replace(ANSI, '').trimEnd());
       if (code === 0) resolve(out);
       else {

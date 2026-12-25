@@ -666,7 +666,9 @@ p {
   right: 4px;
   top: 50%;
   translate: 0 -50%;
-  font: 600 1.5rem 'Plex Mono', monospace;
+  font:
+    600 1.5rem 'Plex Mono',
+    monospace;
   color: var(--ink-2);
 }
 .faq details[open] summary::after {

@@ -421,8 +421,6 @@ Set `DATABASE_URL`, then `npm run db:sync:d1-to-pg -- --init` (or `db:sync:pg-to
 `npm run db:seed:empty:remote`, `wrangler secret put JWT_SECRET`, `npm run deploy`. Change the admin password.
 
 ## Scripts & npm commands
-Commit messages and pull request titles must follow Conventional Commits (`feat: add coupons`, `fix(cart): rounding`). `npm install` turns on the `.githooks/commit-msg` hook that checks this on every commit; GitHub checks the PR title the same way.
-
 | Command | What it does |
 |---|---|
 | `npm run dev` / `dev:api` | Worker + built site on http://localhost:8787 (`dev:web` = hot-reload UI on :5173) |
