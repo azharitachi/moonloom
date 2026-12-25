@@ -163,18 +163,22 @@ if (process.env.E2E_LOG) {
   server.stdout.on('data', (event) => process.stdout.write(event));
   server.stderr.on('data', (event) => process.stdout.write(event));
 } // E2E_LOG=1: show the server's own output
+const testRuns = new Set(); // the test programs below; they must not outlive this one (their browser would stay open)
 const stop = () => {
-  try {
-    server.kill('SIGTERM');
-  } catch {
-    /* already gone */
+  for (const proc of [server, ...testRuns]) {
+    try {
+      proc.kill('SIGTERM');
+    } catch {
+      /* already gone */
+    }
   }
 };
 process.on('exit', stop);
-process.on('SIGINT', () => {
-  stop();
-  process.exit(130);
-});
+for (const signal of ['SIGINT', 'SIGTERM'])
+  process.on(signal, () => {
+    stop();
+    process.exit(130);
+  });
 
 const base = `http://localhost:${port}`;
 let ready = false;
@@ -212,6 +216,7 @@ const status = await new Promise((resolve) => {
       E2E_MAIL: `http://localhost:${mailPort}`,
     },
   });
+  testRuns.add(child);
   child.on('exit', (code) => resolve(code));
 });
 mailServer.close();
@@ -224,6 +229,7 @@ if (status === 0 && !passthrough.some((arg) => arg.startsWith('--only='))) {
   console.log('\n▸ running the Console browser tests\n');
   consoleStatus = await new Promise((resolve) => {
     const child = spawn('node', ['tests/e2e/console.mjs', ...passthrough], { stdio: 'inherit' });
+    testRuns.add(child);
     child.on('exit', (code) => resolve(code));
   });
 }
