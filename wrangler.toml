@@ -16,7 +16,7 @@ run_worker_first = ["/api/*"]
 #                           wrangler secret put DATABASE_URL
 [vars]
 DB_DRIVER = "d1"
-# PUBLIC_URL = "https://shop.example.com"   # optional, base for links in emails
+# PUBLIC_URL = "https://shop.example2.com"   # optional, base for links in emails
 # IMPORT_PICTURE_LIMIT = "2000"           # Workers Paid only: pictures one Excel import may copy into R2 (default 40)
 # Security (see README): APP_ORIGINS, GUARD_ADMIN_WRITES, GUARD_ORDERS, ORDER_LIMIT_PER_HOUR, TURNSTILE_SITE_KEY
 # Secrets: wrangler secret put JWT_SECRET / APP_SECRET / TURNSTILE_SECRET
