@@ -1,0 +1,11 @@
+title = "moonloom gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known false positives"
+paths = [
+  # SHA-256 hashes of the migration files, not keys
+  '''db/migrations/checksums\.json''',
+]

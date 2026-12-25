@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks || true",
+    "prepare": "node scripts/setup-hooks.mjs",
     "test": "node tests/run-unit.mjs",
     "dev": "npm run dev:api",
     "dev:api": "wrangler dev",
