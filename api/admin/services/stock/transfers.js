@@ -96,7 +96,7 @@ export async function list(db, actor, query = {}) {
   const page = Math.max(1, Number(query.page) || 1);
   const limit = Math.min(100, Number(query.limit) || 20);
   const rows = await db.all(
-    `${SELECT.replace('FROM stock_transfers t', `FROM stock_transfers t`)} ${currentWhere} ORDER BY CASE t.status WHEN 'requested' THEN 0 WHEN 'approved' THEN 1 WHEN 'dispatched' THEN 2 ELSE 3 END, t.updated_at DESC LIMIT ? OFFSET ?`,
+    `${SELECT} ${currentWhere} ORDER BY CASE t.status WHEN 'requested' THEN 0 WHEN 'approved' THEN 1 WHEN 'dispatched' THEN 2 ELSE 3 END, t.updated_at DESC LIMIT ? OFFSET ?`,
     [...params, limit, (page - 1) * limit],
   );
   const total = Number(

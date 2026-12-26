@@ -56,7 +56,11 @@ export class Gate extends DurableObject {
   }
   // Each code is kept under its own id, so two people signing in or signing up at the same moment do not overwrite each other.
   async issue(email, extra = {}) {
-    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+    // Values above the largest multiple of a million are thrown away, so every six-digit code is equally likely.
+    let draw;
+    do draw = crypto.getRandomValues(new Uint32Array(1))[0];
+    while (draw >= 4294000000);
+    const code = String(draw % 1000000).padStart(6, '0');
     const id = crypto.randomUUID();
     const now = Date.now();
     for (const [key, old] of await this.ctx.storage.list({ prefix: 'code:' })) if (now > old.exp) await this.ctx.storage.delete(key);

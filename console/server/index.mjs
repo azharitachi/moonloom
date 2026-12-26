@@ -127,7 +127,9 @@ const server = createServer(async (req, res) => {
     send(200, out);
   } catch (error) {
     console.error(
-      `[console] ${req.method} ${req.url} failed: ${String(error.stack || error.message || error)
+      `[console] ${req.method} ${String(req.url).replace(/[\r\n]/g, ' ')} failed: ${String(
+        error.stack || error.message || error,
+      )
         .split('\n')
         .slice(0, 6)
         .join('\n')}`,

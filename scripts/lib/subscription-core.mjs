@@ -22,7 +22,11 @@ export function tool(cmd, args) {
     return {
       cmd,
       args: args.map((arg) =>
-        /[\s"&|<>^]/.test(arg) ? `"${String(arg).replace(/"/g, '\\"')}"` : arg,
+        /[\s"&|<>^]/.test(arg)
+          ? `"${String(arg)
+              .replace(/(\\*)"/g, '$1$1\\"')
+              .replace(/(\\+)$/, '$1$1')}"`
+          : arg,
       ),
       shell: true,
     };

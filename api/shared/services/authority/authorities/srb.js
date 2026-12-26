@@ -71,7 +71,7 @@ export default {
     if (bad) return bad;
     const qr = pick(innerIndex, /^qr/i);
     const code = pick(innerIndex, /^res.?code$/i);
-    const number = pick(innerIndex, /srb.*inv.*id|invoice.*(no|number|id)$/i);
+    const number = pick(innerIndex, /(?:srb.*inv.*id.*|invoice.*(?:no|number|id))$/i);
     if ((code === undefined || String(code) === '00') && (qr || number))
       return {
         ok: true,
