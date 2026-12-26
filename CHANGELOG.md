@@ -2,6 +2,10 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.29.9
+
+- Security (CodeQL "file system race condition", high): settings files and the migration lock are no longer checked for first and then read or written. A missing file is reported by the read itself, and a write goes to a new temporary file that is renamed over the old one in one step, so a half-written or mixed file cannot be left behind. New `scripts/lib/files.mjs`, with a unit test.
+
 ## 1.29.8
 
 - Security (CodeQL findings): HTML tags and comments are removed until none are left (rich text, Shopify import text); "&amp;" is decoded last so text is not decoded twice; Windows argument quoting escapes backslashes before quotes; sign-in codes are drawn without modulo bias; the Console's error log strips line breaks from the address; the two third-party GitHub Actions are pinned to a commit. A regular expression for SRB invoice fields is anchored on every branch, and a no-op replace in stock transfers is removed.

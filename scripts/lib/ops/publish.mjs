@@ -1,6 +1,6 @@
 // Building the web app and publishing a store's Worker.
 import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as rollbacks from '../../../console/server/lib/rollback.mjs';
 import { connect, env, root, run } from '../subscription-core.mjs';
@@ -10,6 +10,7 @@ import { loadEnv } from '../envvars.mjs';
 import { configFile, customerTarget, fail, noop } from './shared.mjs';
 import { why } from './checks.mjs';
 import { audit, auditSql, migrate } from './changes.mjs';
+import { readTextIfExists, writeTextAtomic } from '../files.mjs';
 
 // ---- build + publish --------------------------------------------------------------------------------------------
 export async function buildWeb(log = noop) {
@@ -47,7 +48,7 @@ async function setSecrets(rec, log) {
 // if it cannot be made (R2 not turned on, or the token cannot), publish without it. Pasted image links still work, and uploads
 // come back by themselves the next time the bucket can be made. Switching it off comments the settings out, marked "#R2# ".
 function setR2(file, on) {
-  const lines = readFileSync(file, 'utf8').split('\n');
+  const lines = (readTextIfExists(file) ?? '').split('\n');
   let inBlock = false;
   const out = lines.map((line) => {
     const text = line.replace(/^#R2# /, '');
@@ -61,15 +62,15 @@ function setR2(file, on) {
     }
     return line;
   });
-  writeFileSync(file, out.join('\n'));
+  writeTextAtomic(file, out.join('\n'));
 }
 
 // Large-shop mode keeps search answers in Workers KV (api/storefront/lib/kvcache.js). The namespace is made once per store and its id
 // written into the store's settings file as the CACHE binding. Best effort: without it the mode still works, using the database.
 export async function ensureCacheKv(rec, config, log = noop) {
   const file = join(root, config);
-  if (!existsSync(file)) return false;
-  const toml = readFileSync(file, 'utf8');
+  const toml = readTextIfExists(file);
+  if (toml === null) return false;
   if (/binding\s*=\s*"CACHE"/.test(toml)) return true;
   const title = `${rec.slug}-cache`;
   try {
@@ -87,7 +88,7 @@ export async function ensureCacheKv(rec, config, log = noop) {
       id = rows.find((row) => row.title === title || row.title.endsWith(`-${title}`))?.id;
     }
     if (!id) throw new Error('Cloudflare did not return the cache id');
-    writeFileSync(
+    writeTextAtomic(
       file,
       `${toml.trimEnd()}\n\n[[kv_namespaces]]\nbinding = "CACHE"\nid = "${id}"\n`,
     );
@@ -119,7 +120,7 @@ export function repairPaths(config, log = noop) {
       log(`Repaired the ${label} path in ${config}: ${mine[1]} → ${right[1]}`);
     }
   }
-  if (toml !== before) writeFileSync(file, toml);
+  if (toml !== before) writeTextAtomic(file, toml);
 }
 
 export async function wranglerDeploy(config, log, filter) {

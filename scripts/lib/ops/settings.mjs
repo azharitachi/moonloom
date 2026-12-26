@@ -1,5 +1,5 @@
 // Environment variables (settings) per store.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { UserError, root, run } from '../subscription-core.mjs';
 import {
@@ -14,6 +14,7 @@ import {
 } from '../envvars.mjs';
 import { configFile, fail, noop } from './shared.mjs';
 import { buildWeb, ensureCacheKv, wranglerDeploy } from './publish.mjs';
+import { readTextIfExists, writeTextAtomic } from '../files.mjs';
 import { nudgeIndex } from './largeshop.mjs';
 
 // ---- settings (environment variables) per store -----------------------------------------------------------------
@@ -88,8 +89,8 @@ export async function changeEnv(rec, changes, log = noop) {
   }
   saveEnv(rec.slug, next);
   const config = join(root, rec.config || configFile(rec.slug));
-  if (existsSync(config))
-    writeFileSync(config, withVarsBlock(readFileSync(config, 'utf8'), next.vars));
+  const configText = readTextIfExists(config);
+  if (configText !== null) writeTextAtomic(config, withVarsBlock(configText, next.vars));
   writeLocalEnvFile(rec.slug);
   log('Saved.');
   const live = !!(rec.remote || rec.driver === 'pg');
