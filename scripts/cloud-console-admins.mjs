@@ -1,8 +1,8 @@
-// npm run cloud:admins -- list
-// npm run cloud:admins -- add --email=partner@example.com [--password='at least 12 characters']
-// npm run cloud:admins -- password --email=partner@example.com [--password=...]
-// npm run cloud:admins -- remove --email=partner@example.com
-// npm run cloud:admins -- add --email=partner@example.com --role=sales partner
+// node scripts/cloud-console-admins.mjs list
+// node scripts/cloud-console-admins.mjs add --email=partner@example.com [--password='at least 12 characters']
+// node scripts/cloud-console-admins.mjs password --email=partner@example.com [--password=...]
+// node scripts/cloud-console-admins.mjs remove --email=partner@example.com
+// node scripts/cloud-console-admins.mjs add --email=partner@example.com --role=sales partner
 //
 // Partners are rows in the console's D1 database (table admins).
 // Lets partners sign in to the online console, each with their own email and password (a 6-digit code goes to THEIR email).
@@ -15,11 +15,11 @@ import { AdminError, addAdmin, clean, removeAdmin, resetPassword } from './lib/a
 const HELP = `
 Add partners to the online eStore Operations Console.
 
-  npm run cloud:admins -- list
-  npm run cloud:admins -- add --email=partner@example.com [--password='12+ characters']
-  npm run cloud:admins -- add --email=person@example.com --role=sales partner   (limited access; their changes need approval)
-  npm run cloud:admins -- password --email=partner@example.com [--password=...]
-  npm run cloud:admins -- remove --email=partner@example.com
+  node scripts/cloud-console-admins.mjs list
+  node scripts/cloud-console-admins.mjs add --email=partner@example.com [--password='12+ characters']
+  node scripts/cloud-console-admins.mjs add --email=person@example.com --role=sales partner   (limited access; their changes need approval)
+  node scripts/cloud-console-admins.mjs password --email=partner@example.com [--password=...]
+  node scripts/cloud-console-admins.mjs remove --email=partner@example.com
 
 Roles: admin (default) can do everything and approves what sales partners ask for. sales partner has limited access, and every change
 a sales partner asks for waits until ALL admins approve it. Sales partners must also accept the legal agreement on first sign-in.
@@ -41,7 +41,7 @@ try {
   const state = db.get('cloud', 'main');
   if (!state)
     throw new UserError(
-      'The online console has not been set up from this computer yet. Run npm run cloud:console-sync first.',
+      'The online console has not been set up from this computer yet. Update the online Console first.',
     );
   const env = {
     ...(val('cf-token') ? { CLOUDFLARE_API_TOKEN: val('cf-token') } : {}),
@@ -95,7 +95,7 @@ try {
       `INSERT INTO admins (email, hash, added, role, must_change) VALUES (${callback(row.email)}, ${callback(row.hash)}, ${callback(row.added || new Date().toISOString().slice(0, 10))}, ${callback(row.role || 'admin')}, 1) ON CONFLICT (email) DO UPDATE SET hash = excluded.hash, must_change = 1`,
     ).catch(() => {
       throw new UserError(
-        'Could not save. Run npm run cloud:console-sync first so the Console database has the latest update.',
+        'Could not save. Update the online Console first so the Console database has the latest update.',
       );
     });
   }

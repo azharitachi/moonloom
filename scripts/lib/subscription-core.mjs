@@ -22,7 +22,11 @@ export function tool(cmd, args) {
     return {
       cmd,
       args: args.map((arg) =>
-        /[\s"&|<>^]/.test(arg) ? `"${String(arg).replace(/"/g, '\\"')}"` : arg,
+        /[\s"&|<>^]/.test(arg)
+          ? `"${String(arg)
+              .replace(/(\\*)"/g, '$1$1\\"')
+              .replace(/(\\+)$/, '$1$1')}"`
+          : arg,
       ),
       shell: true,
     };
@@ -446,9 +450,7 @@ export async function hasSubscriptionTable(db) {
 }
 export async function readSubscription(db) {
   if (!(await hasSubscriptionTable(db)))
-    die(
-      'This database has no "subscription" table. Run the migrations first (npm run db:migrate:local / :remote, or db:pg:apply).',
-    );
+    die('This database has no "subscription" table. Apply the database migrations first.');
   return (await db.rows('SELECT * FROM subscription WHERE id = 1'))[0] || null;
 }
 

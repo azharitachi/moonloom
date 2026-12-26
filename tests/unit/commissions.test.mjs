@@ -1,4 +1,4 @@
-// npm run test:commissions : the commission of a month, what each person gets, and who brought a store in
+// node tests/unit/commissions.test.mjs : the commission of a month, what each person gets, and who brought a store in
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

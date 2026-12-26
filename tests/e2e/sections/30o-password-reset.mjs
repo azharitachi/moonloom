@@ -6,7 +6,9 @@ section('password-reset', async (page) => {
   const MAIL = process.env.E2E_MAIL;
   const STATE = process.env.E2E_STATE;
   if (!MAIL) {
-    console.log('  (skipped: run through npm run e2e, it reads the emails the shop sends)');
+    console.log(
+      '  (skipped: run through node tests/e2e/run.mjs, it reads the emails the shop sends)',
+    );
     return;
   }
   const mails = async () => (await fetch(`${MAIL}/_sent`)).json();

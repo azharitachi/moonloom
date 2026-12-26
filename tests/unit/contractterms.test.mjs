@@ -1,4 +1,4 @@
-// npm run test:contractterms : the details typed into a store's contract: checks, monthly charge, dates and the wording they fill.
+// node tests/unit/contractterms.test.mjs : the details typed into a store's contract: checks, monthly charge, dates and the wording they fill.
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

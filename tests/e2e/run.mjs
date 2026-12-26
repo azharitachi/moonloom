@@ -1,16 +1,16 @@
 // Starts a throw-away copy of the app and runs the browser tests (tests/e2e/main.mjs) against it.
 //
-//   npm run e2e                          build, create an EMPTY test database in .e2e-state, start the server, run all tests, stop
-//   npm run e2e:console                  only the operator Console tests (tests/e2e/console.mjs)
-//   npm run e2e -- --headed              watch the browser while it works
-//   npm run e2e -- --only=shop,checkout  run only some sections (sections build on each other: run `import` first)
-//   npm run e2e:serve                    do the set-up, then leave the empty test server running (http://localhost:8799)
+//   node tests/e2e/run.mjs                          build, create an EMPTY test database in .e2e-state, start the server, run all tests, stop
+//   node tests/e2e/console.mjs                  only the operator Console tests (tests/e2e/console.mjs)
+//   node tests/e2e/run.mjs --headed              watch the browser while it works
+//   node tests/e2e/run.mjs --only=shop,checkout  run only some sections (sections build on each other: run `import` first)
+//   node tests/e2e/run.mjs --serve                    do the set-up, then leave the empty test server running (http://localhost:8799)
 //                                        so you can try the app by hand; Ctrl+C stops it
 // Environment variables
 //   E2E_PORT          server port (default 8799)
 //   ADMIN_EMAIL, ADMIN_PASSWORD   the test admin (defaults: the seeded admin)
 // Your own data is never touched: everything lives in .e2e-state/ and is rebuilt on every run.
-// First time only:  npm run e2e:install   (downloads the Chromium the tests drive)
+// First time only:  playwright install chromium   (downloads the Chromium the tests drive)
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';

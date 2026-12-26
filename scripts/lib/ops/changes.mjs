@@ -96,7 +96,7 @@ export async function migrate(rec, log = noop) {
     } catch (error) {
       if (/has run migrations this code does not have/.test(error.message))
         fail(
-          `This store's database is newer than the Console you are using (this Console is version ${appVersion()}). ${error.message.match(/\(([^)]*)\)/)?.[0] || ''}\n\nUpdate the Console first, then update the store:\n  online Console: run  npm run cloud:console-sync  on your computer (it rebuilds and publishes the Console)\n  local Console: use the newest project files.\n\nNothing was changed on the store.`,
+          `This store's database is newer than the Console you are using (this Console is version ${appVersion()}). ${error.message.match(/\(([^)]*)\)/)?.[0] || ''}\n\nUpdate the Console first, then update the store:\n  online Console: run  node scripts/cloud-console-sync.mjs  on your computer (it rebuilds and publishes the Console)\n  local Console: use the newest project files.\n\nNothing was changed on the store.`,
         );
       throw error;
     }

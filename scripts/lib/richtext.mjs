@@ -36,11 +36,22 @@ function safeHref(value) {
 }
 
 // Keeps the allowed tags and attributes, drops everything else (scripts and styles with their contents, comments, events, unknown tags).
+// Repeats a removal until nothing changes, because one pass can join the leftovers into a new match ("<scr<!---->ipt>").
+const removeAll = (text, pattern) => {
+  let previous;
+  let current = text;
+  do {
+    previous = current;
+    current = current.replace(pattern, '');
+  } while (current !== previous);
+  return current;
+};
+
 export function sanitize(html) {
-  let text = String(html).replace(/<!--[\s\S]*?-->/g, '');
-  text = text.replace(
+  let text = removeAll(String(html), /<!--[\s\S]*?-->/g);
+  text = removeAll(
+    text,
     /<(script|style|iframe|object|embed|svg|math|template)\b[\s\S]*?<\/\1\s*>/gi,
-    '',
   );
   let out = '';
   const open = [];
@@ -116,14 +127,16 @@ export const toHtml = (text) => (isHtml(text) ? sanitize(text) : fromPlain(text)
 // Formatted text as plain text, for copying, downloading and the signed record's text version.
 export function toPlain(text) {
   if (!isHtml(text)) return String(text);
-  const content = sanitize(text)
-    .replace(/<\/(p|h[1-3]|blockquote|tr|ul|ol)>/g, '$&\n\n')
-    .replace(/<br>/g, '\n')
-    .replace(/<hr>/g, `\n${'-'.repeat(40)}\n\n`)
-    .replace(/<\/(td|th)>/g, '\t')
-    .replace(/<li>/g, '  • ')
-    .replace(/<\/li>/g, '\n')
-    .replace(/<[^>]+>/g, '');
+  const content = removeAll(
+    sanitize(text)
+      .replace(/<\/(p|h[1-3]|blockquote|tr|ul|ol)>/g, '$&\n\n')
+      .replace(/<br>/g, '\n')
+      .replace(/<hr>/g, `\n${'-'.repeat(40)}\n\n`)
+      .replace(/<\/(td|th)>/g, '\t')
+      .replace(/<li>/g, '  • ')
+      .replace(/<\/li>/g, '\n'),
+    /<[^>]+>/g,
+  );
   return unescapeHtml(content)
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')

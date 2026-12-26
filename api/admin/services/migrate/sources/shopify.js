@@ -76,16 +76,25 @@ async function gql(item, env, query, variables = {}, fetchFn = fetch) {
 
 const money = (set) => Number(set?.shopMoney?.amount ?? set?.amount ?? 0) || 0;
 const rupees = (number, rate) => Math.round((Number(number) || 0) * rate);
+// Removes tags until none are left (one pass can leave a new tag behind), and decodes "&amp;" last so text such as
+// "&amp;lt;" becomes "&lt;" and is not decoded twice.
+const dropTags = (text) => {
+  let previous;
+  let current = text;
+  do {
+    previous = current;
+    current = current.replace(/<[^>]*>/g, '');
+  } while (current !== previous);
+  return current.replace(/</g, '');
+};
 const plain = (html) =>
-  String(html || '')
-    .replace(/<\s*br\s*\/?>|<\/p>|<\/li>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
+  dropTags(String(html || '').replace(/<\s*br\s*\/?>|<\/p>|<\/li>/gi, '\n'))
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 

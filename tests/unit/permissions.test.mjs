@@ -1,4 +1,4 @@
-// npm run test:permissions : what a staff member needs for each admin request, and which part of a product save needs which permission.
+// node tests/unit/permissions.test.mjs : what a staff member needs for each admin request, and which part of a product save needs which permission.
 import assert from 'node:assert/strict';
 import { clean, needed, productChanges } from '../../api/shared/lib/permissions.js';
 

@@ -1,6 +1,6 @@
 // Measures every storefront (and the busiest staff) endpoint: time, database round trips and size.
 //   node scripts/profile-api.mjs --url=http://localhost:8799 [--budget]   (--budget fails if an endpoint goes over its budget)
-// The store should have products in it (npm run e2e:serve, then import the workbook and run the demo script).
+// The store should have products in it (node tests/e2e/run.mjs --serve, then import the workbook and run the demo script).
 const arg = (key, data) =>
   process.argv.find((item) => item.startsWith(`--${key}=`))?.slice(key.length + 3) ?? data;
 const base = arg('url', 'http://localhost:8799').replace(/\/$/, '');

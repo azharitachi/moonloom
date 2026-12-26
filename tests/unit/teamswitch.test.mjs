@@ -1,4 +1,4 @@
-// npm run test:teamswitch : the owner-side switch for the team (Console / CLI) against a real SQLite copy of the table.
+// node tests/unit/teamswitch.test.mjs : the owner-side switch for the team (Console / CLI) against a real SQLite copy of the table.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';

@@ -1,4 +1,4 @@
-// npm run test:prices : the rules for changing many prices at once (pure planning, no store needed).
+// node tests/unit/prices.test.mjs : the rules for changing many prices at once (pure planning, no store needed).
 import assert from 'node:assert/strict';
 import {
   planPrices,

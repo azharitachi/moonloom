@@ -1,8 +1,8 @@
 // Flash-sale load test: many shoppers try to buy the same few items at the same moment.
 //
-//   npm run e2e:serve            (in one terminal: an empty test store on http://localhost:8799)
-//   npm run test:load            (in another)
-//   npm run test:load -- --stock=20 --buyers=200 --url=http://localhost:8799
+//   node tests/e2e/run.mjs --serve            (in one terminal: an empty test store on http://localhost:8799)
+//   node tests/load/flash-sale.mjs            (in another)
+//   node tests/load/flash-sale.mjs --stock=20 --buyers=200 --url=http://localhost:8799
 //
 // What it proves (exit code 1 when any of these fails):
 //   1. never oversold: as many orders are saved as there was stock, never more, and stock ends at 0, not below
@@ -58,7 +58,7 @@ try {
     await (await fetch(`${base}/api/app-token`, { method: 'POST', headers })).json()
   ).token;
 } catch {
-  console.log(`  (no store at ${base}: start one with  npm run e2e:serve)`);
+  console.log(`  (no store at ${base}: start one with  node tests/e2e/run.mjs --serve)`);
   process.exit(1);
 }
 const login = await call('POST', '/auth/login', { body: { email: EMAIL, password: PASSWORD } });

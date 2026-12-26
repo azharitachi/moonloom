@@ -56,7 +56,11 @@ export class Gate extends DurableObject {
   }
   // Each code is kept under its own id, so two people signing in or signing up at the same moment do not overwrite each other.
   async issue(email, extra = {}) {
-    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+    // Values above the largest multiple of a million are thrown away, so every six-digit code is equally likely.
+    let draw;
+    do draw = crypto.getRandomValues(new Uint32Array(1))[0];
+    while (draw >= 4294000000);
+    const code = String(draw % 1000000).padStart(6, '0');
     const id = crypto.randomUUID();
     const now = Date.now();
     for (const [key, old] of await this.ctx.storage.list({ prefix: 'code:' })) if (now > old.exp) await this.ctx.storage.delete(key);
@@ -104,7 +108,7 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
 const cookieOf = (req, name) => (req.headers.get('cookie') || '').split(/;\s*/).map((c) => c.split('=')).find((c) => c[0] === name)?.[1] || '';
 const secure = (extra = '') => `HttpOnly; Secure; SameSite=Strict; Path=/${extra}`;
 
-// Who may sign in: the owner (set when the console was put online), then partners added with npm run cloud:admins (table "admins").
+// Who may sign in: the owner (set when the console was put online), then partners added with node scripts/cloud-console-admins.mjs (table "admins").
 let adminCache = { at: 0, list: null };
 async function admins(env) {
   if (adminCache.list && Date.now() - adminCache.at < 10000) return adminCache.list; // a removed partner is out within 10 seconds
@@ -157,7 +161,7 @@ async function newHash(password) {
 async function sendCode(env, to, code) {
   const res = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', {
     method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: `Your eStore Operations Console code: ${code}`, text: `Your sign-in code is ${code}\n\nIt works for ${CODE_MINUTES} minutes. If you did not just try to sign in to your eStore Operations Console, someone knows your password: change it by running npm run cloud:console-sync again.`, html: `<p>Your sign-in code is</p><p style="font-size:28px;letter-spacing:6px;font-family:monospace"><b>${code}</b></p><p>It works for ${CODE_MINUTES} minutes. If you did not just try to sign in, someone knows your password: change it by running <code>npm run cloud:console-sync</code> again.</p>` }),
+    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: `Your eStore Operations Console code: ${code}`, text: `Your sign-in code is ${code}\n\nIt works for ${CODE_MINUTES} minutes. If you did not just try to sign in to your eStore Operations Console, someone knows your password: change it by running node scripts/cloud-console-sync.mjs again.`, html: `<p>Your sign-in code is</p><p style="font-size:28px;letter-spacing:6px;font-family:monospace"><b>${code}</b></p><p>It works for ${CODE_MINUTES} minutes. If you did not just try to sign in, someone knows your password: change it by running <code>node scripts/cloud-console-sync.mjs</code> again.</p>` }),
   });
   if (!res.ok) throw new Error(`The email service refused the message (${res.status}). ${(await res.text()).slice(0, 160)}`);
 }
@@ -303,7 +307,7 @@ export default {
       if (url.pathname === '/_auth/change-password') {
         const me = await signedIn(req, env);
         if (!me) return json({ error: 'Your session ended. Reload the page to sign in again.' }, 401);
-        if (me.role === 'owner') return json({ error: 'The owner password is changed by running npm run cloud:console-sync again on your computer.' }, 400);
+        if (me.role === 'owner') return json({ error: 'The owner password is changed by running node scripts/cloud-console-sync.mjs again on your computer.' }, 400);
         if (await gate.locked(ip)) return json({ error: 'Too many tries. Wait 15 minutes and try again.' }, 429);
         if (!(await checkPassword(me.hash, String(body.current || '')))) { await gate.fail(ip); return json({ error: 'The current password is not right.' }, 401); }
         const next = String(body.next || '');

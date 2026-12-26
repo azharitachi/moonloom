@@ -22,7 +22,7 @@ export async function setupCheck() {
     'Project files installed',
     existsSync(join(root, 'node_modules')) && existsSync(join(root, 'web/node_modules')),
     '',
-    'Open a terminal in the project folder and run:  npm install && npm --prefix web install',
+    'Install the project packages, then check again.',
   );
   let who = '';
   let wranglerOk = false;
@@ -32,7 +32,7 @@ export async function setupCheck() {
   } catch {
     /* reported below */
   }
-  add('wrangler', 'Cloudflare tool (wrangler)', wranglerOk, '', 'Run:  npm install');
+  add('wrangler', 'Cloudflare tool (wrangler)', wranglerOk, '', 'Install the project packages.');
   let account = false;
   if (wranglerOk) {
     try {

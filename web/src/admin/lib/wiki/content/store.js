@@ -350,7 +350,7 @@ export const store = [
         note: 'This is a technical task for the person who deploys the store. Shop staff do not need it.',
       },
       {
-        p: 'The command `npm run db:sync:d1-to-pg` copies everything (catalogue, customers, orders, promotions…) from D1 into Postgres. `npm run db:sync:pg-to-d1` does the reverse. Add `--remote` to use the deployed D1.',
+        p: 'A sync script copies everything (catalogue, customers, orders, promotions…) from D1 into Postgres, and another does the reverse. It can also use the deployed D1.',
       },
       {
         list: [

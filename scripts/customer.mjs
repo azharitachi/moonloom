@@ -25,7 +25,7 @@
 //   node scripts/customer.mjs address "Acme" [--sub=shop]    give a live store its own address under your domain (saved in the Console's Setup) + Turnstile human verification
 //   node scripts/customer.mjs setup                 check this computer is ready (Node, Cloudflare login)
 // Renewals have their own command:  node scripts/subscription.mjs extend "Acme" --months=12
-// A store name can be partial ("acme", "trad"). Prefer clicking? Run:  npm run console
+// A store name can be partial ("acme", "trad"). Prefer clicking? Run:  node console/server/index.mjs
 import { spawn } from 'node:child_process';
 import { ask, choose, closePrompt, interactive, pause, yes } from './lib/prompt.mjs';
 import { appVersion, findCustomer, listCustomers, loadSettings } from './lib/customers.mjs';
@@ -329,7 +329,7 @@ async function act(cmd, name) {
           { back: 'Cancel' },
         )) === 0;
     if (neon && !neonReady)
-      die('Save the Neon API key and project name first (npm run console → Setup).');
+      die('Save the Neon API key and project name first (node console/server/index.mjs → Setup).');
     if (to === 'pg' && !databaseUrl && !neon && interactive())
       databaseUrl = await ask('Paste the Postgres connection string (postgres://…)');
     if (to === 'pg' && !databaseUrl && !neon)

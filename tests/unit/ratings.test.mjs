@@ -1,4 +1,4 @@
-// npm run test:ratings : the score behind "Top rated", and the two rating sorts.
+// node tests/unit/ratings.test.mjs : the score behind "Top rated", and the two rating sorts.
 import assert from 'node:assert/strict';
 import { ratingOf } from '../../api/storefront/services/catalog/loadCatalog.js';
 import { SORTERS } from '../../api/storefront/services/catalog/cards.js';

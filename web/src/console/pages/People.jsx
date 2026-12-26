@@ -132,7 +132,7 @@ export default function People() {
     'Sales partners can look at stores, but everything they change waits until every admin approves it. Choose what they may do under Access.';
   if (admins)
     lead =
-      'Admins can do everything in the Console except add or remove other admins. They approve what sales partners ask for. What they may do is set under Access. You can also add admins from your computer with npm run cloud:admins -- add --email=… --role=admin.';
+      'Admins can do everything in the Console except add or remove other admins. They approve what sales partners ask for. What they may do is set under Access. You can also add admins from your computer with node scripts/cloud-console-admins.mjs add --email=… --role=admin.';
   else if (data.canAddAdmin)
     lead =
       'Sales partners can look at stores, but everything they change waits until every admin approves it. What they may do is set under Access.';
@@ -185,8 +185,8 @@ export default function People() {
       </div>
       {data.managersReady ? null : (
         <div className="notice warn" style={{ marginBottom: 16 }}>
-          The sign-in page is out of date, so a sales partner could get full access. Run{' '}
-          <code>npm run cloud:console-sync</code> on your computer first, then come back.
+          The sign-in page is out of date, so a sales partner could get full access. Update the
+          online Console from the computer it was set up from first, then come back.
         </div>
       )}
       <div className="card">

@@ -1,10 +1,10 @@
-// `npm test`: runs every unit test in tests/unit one after another and prints a summary.
-// The end-to-end browser suite is separate (`npm run e2e`) because it starts a server and takes about 15 minutes.
+// `node tests/run-unit.mjs`: runs every unit test in tests/unit one after another and prints a summary.
+// The end-to-end browser suite is separate (`node tests/e2e/run.mjs`) because it starts a server and takes about 15 minutes.
 import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const dir = new URL('./unit/', import.meta.url);
-const only = process.argv[2]; // optional: part of a file name, e.g. `npm test -- tax`
+const only = process.argv[2]; // optional: part of a file name, e.g. `node tests/run-unit.mjs tax`
 
 // The search-index test runs twice: on SQLite, then on a real Postgres engine.
 const runsOf = (file) => (file === 'index.test.mjs' ? [[], ['--pg']] : [[]]);

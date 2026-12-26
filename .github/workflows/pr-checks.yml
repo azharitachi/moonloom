@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Conventional Commits: "feat: add coupons", "fix(cart): rounding", ...
-      - uses: amannn/action-semantic-pull-request@v5
+      - uses: amannn/action-semantic-pull-request@e32d7e603df1aa1ba07e981f2a23455dee596825 # v5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -31,7 +31,7 @@ jobs:
         with:
           fetch-depth: 0
       # Scans the commits of the pull request with the rules in .gitleaks.toml
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: 'false'
@@ -51,7 +51,7 @@ jobs:
             web/package-lock.json
       - run: npm ci
       - run: npm --prefix web ci
-      - run: npm run lint
+      - run: npx eslint .
 
   e2e:
     name: E2E tests
@@ -71,7 +71,7 @@ jobs:
       - run: npm ci
       - run: npm --prefix web ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: node tests/e2e/run.mjs
       - uses: actions/upload-artifact@v4
         id: report
         if: failure()

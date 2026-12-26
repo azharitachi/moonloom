@@ -28,7 +28,7 @@ export async function findCustomer(text, { ask = false } = {}) {
   const all = listCustomers();
   if (!all.length)
     throw new Error(
-      'No customers yet. Onboard one first:  npm run customer  (choose "Onboard a new customer")',
+      'No customers yet. Onboard one first:  node scripts/customer.mjs  (choose "Onboard a new customer")',
     );
   const currentNorm = norm(text);
   if (!currentNorm) throw new Error('Say which customer, e.g. "Acme".');

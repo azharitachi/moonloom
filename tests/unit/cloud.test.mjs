@@ -1,5 +1,5 @@
 // Checks the online console's sign-in gate (cloud/worker.js, run locally with wrangler dev) and the console's online mode.
-//   npm run test:cloud
+//   node tests/unit/cloud.test.mjs
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';

@@ -1,6 +1,6 @@
 // Checks that the server's in-memory cache never shows stale data.
 //   1. unit checks of api/shared/lib/memo.js (version, age, one load for many callers, failures are not kept)
-//   2. against a running store (npm run e2e:serve, default http://localhost:8799, cache on):
+//   2. against a running store (node tests/e2e/run.mjs --serve, default http://localhost:8799, cache on):
 //      - a change made through the API shows in the very next read (the data version moves on)
 //      - page views, quotes and sign-in do NOT move the version (they would empty the cache for nothing)
 //      - repeated reads cost one database round trip (the subscription/version check)
@@ -88,7 +88,9 @@ try {
   up = false;
 }
 if (!up || !jsonHeaders['x-app-token']) {
-  console.log(`  (no store at ${base}: skipped the live checks; start one with npm run e2e:serve)`);
+  console.log(
+    `  (no store at ${base}: skipped the live checks; start one with node tests/e2e/run.mjs --serve)`,
+  );
   process.exit(0);
 }
 const admin = (

@@ -1,4 +1,4 @@
-// npm run test:rollback : the rollback steps, with a pretend wrangler (nothing goes online).
+// node tests/unit/rollback.test.mjs : the rollback steps, with a pretend wrangler (nothing goes online).
 import assert from 'node:assert/strict';
 import {
   bookmarkOf,
