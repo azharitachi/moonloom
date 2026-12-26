@@ -1,9 +1,9 @@
 // eStore Operations Console: a page on THIS computer where you onboard customers, publish updates, renew subscriptions and more,
 // with buttons instead of commands.
 //
-//   npm run console                  starts it and opens your browser
-//   npm run console -- --port=4800   use another port (default 4780)
-//   npm run console -- --no-open     do not open the browser; open the printed link yourself
+//   node console/server/index.mjs                  starts it and opens your browser
+//   node console/server/index.mjs --port=4800   use another port (default 4780)
+//   node console/server/index.mjs --no-open     do not open the browser; open the printed link yourself
 //
 // It only listens on this computer (127.0.0.1) and every request must carry a one-time key printed in the link, so other
 // programs and websites cannot use it. Close the window (Ctrl+C) when you are done. Everything it does is also available
@@ -48,7 +48,9 @@ if (!existsSync(PAGE)) {
     shell: process.platform === 'win32',
   });
   if (built.status !== 0 || !existsSync(PAGE)) {
-    console.error('\n✗ The Console page could not be built. Run: npm run setup, then try again.\n');
+    console.error(
+      '\n✗ The Console page could not be built. Install the project packages, then try again.\n',
+    );
     process.exit(1);
   }
 }
@@ -164,7 +166,7 @@ process.on('exit', () => local.stopAll());
 server.on('error', (event) => {
   console.error(
     event.code === 'EADDRINUSE'
-      ? `\n✗ Port ${PORT} is already in use. Is the console already open? Otherwise use: npm run console -- --port=4800\n`
+      ? `\n✗ Port ${PORT} is already in use. Is the console already open? Otherwise use: node console/server/index.mjs --port=4800\n`
       : event.message,
   );
   process.exit(1);

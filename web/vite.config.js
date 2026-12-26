@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-// In dev, API calls go to `wrangler dev` (npm run dev:api) on port 8787.
+// In dev, API calls go to `wrangler dev` (wrangler dev) on port 8787.
 export default defineConfig({
   plugins: [react()],
   build: { target: 'es2022' },

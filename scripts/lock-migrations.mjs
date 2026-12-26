@@ -1,8 +1,8 @@
 // Records the fingerprint of every migration file in db/migrations/checksums.json, and refuses to
 // continue if a file that was recorded earlier has been edited since.
 //
-//   npm run db:lock        after `npm run db:new`, once the new file is written
-//   npm run db:lock -- --check   only check (used by npm run test:migrations)
+//   node scripts/lock-migrations.mjs        after `node scripts/new-migration.mjs`, once the new file is written
+//   node scripts/lock-migrations.mjs --check   only check (used by node tests/unit/migrations.test.mjs)
 //
 // A migration that has been released must never change, because databases that already ran it will not run it again.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,14 +25,14 @@ const check = process.argv.includes('--check');
 if (edited.length || missing.length) {
   for (const item of edited)
     console.error(
-      `EDITED after it was locked: ${item}. Put the change in a new migration instead (npm run db:new -- <name>).`,
+      `EDITED after it was locked: ${item}. Put the change in a new migration instead (node scripts/new-migration.mjs <name>).`,
     );
   for (const item of missing) console.error(`DELETED after it was locked: ${item}.`);
   process.exit(1);
 }
 if (check) {
   if (fresh.length) {
-    console.error(`Not locked yet: ${fresh.join(', ')}. Run: npm run db:lock`);
+    console.error(`Not locked yet: ${fresh.join(', ')}. Run: node scripts/lock-migrations.mjs`);
     process.exit(1);
   }
   console.log(`All ${files.length} migration files match the lock.`);

@@ -1,4 +1,4 @@
-// The estoreops.app website. Static files come from ./dist (built by npm run site:build); this Worker only
+// The estoreops.app website. Static files come from ./dist (built by node scripts/site-build.mjs); this Worker only
 // adds the few things a file host cannot: www -> apex, the /console shortcut, and security headers.
 const HEADERS = {
   'x-content-type-options': 'nosniff',

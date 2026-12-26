@@ -1,4 +1,4 @@
-// Fills the test server (npm run e2e:serve) with the full-store workbook so there is something to measure.
+// Fills the test server (node tests/e2e/run.mjs --serve) with the full-store workbook so there is something to measure.
 //   node scripts/profile-seed.mjs --url=http://localhost:8799 --state=.e2e-state
 import { execFileSync } from 'node:child_process';
 

@@ -1,6 +1,6 @@
 // Who may do what in the online Console.
 //   owner   the login set when the Console was put online. Always works. Approves.
-//   admin   partners added with npm run cloud:admins. Everything the owner can do, and they approve too.
+//   admin   partners added with node scripts/cloud-console-admins.mjs. Everything the owner can do, and they approve too.
 //   sales partner (stored as role "manager"): limited access: can look at stores, but every change they ask for waits until EVERY admin approves it (the owner is not asked, unless there is no admin).
 // Pure functions (no database, no network) so the rules are easy to test.
 import { createHash } from 'node:crypto';

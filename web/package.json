@@ -3,11 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "build:console": "vite build --config vite.console.config.js",
-    "dev:console": "vite --config vite.console.config.js"
+    "build:console": "vite build --config vite.console.config.js"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

@@ -1,4 +1,4 @@
-// npm run test:phone : Pakistani phone formatting, and that the three copies (server, shop, Console screens) agree.
+// node tests/unit/phone.test.mjs : Pakistani phone formatting, and that the three copies (server, shop, Console screens) agree.
 import assert from 'node:assert/strict';
 import { checkPhone, formatPhone } from '../../scripts/lib/phone.mjs';
 import { formatPhone as shopFormat } from '../../web/src/shared/lib/phone.js';

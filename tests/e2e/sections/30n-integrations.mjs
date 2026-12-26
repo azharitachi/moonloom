@@ -9,7 +9,7 @@ import { BASE, RUN, adminLogin, api, eq, go, ok, section, step } from '../harnes
 section('integrations', async (page) => {
   const STATE = process.env.E2E_STATE;
   if (!STATE) {
-    console.log('  (skipped: run through npm run e2e)');
+    console.log('  (skipped: run through node tests/e2e/run.mjs)');
     return;
   }
   const sql = (query) =>

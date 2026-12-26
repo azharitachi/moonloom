@@ -1,5 +1,5 @@
 // Tests the migration system. Postgres checks run when TEST_PG_URL is set (an empty throwaway database; it is wiped!):
-//   TEST_PG_URL=postgres://moon:moon@localhost/moon_mig npm run test:migrations
+//   TEST_PG_URL=postgres://moon:moon@localhost/moon_mig node tests/unit/migrations.test.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, copyFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -57,7 +57,7 @@ assert.throws(() => migrations.load(dirWith(['Bad Name.sql', 'select 1;'])), /mu
 ok('a gap or a bad name is refused');
 const lock = spawnSync('node', ['scripts/lock-migrations.mjs', '--check'], { encoding: 'utf8' });
 assert.equal(lock.status, 0, lock.stderr);
-ok('every file matches checksums.json (run npm run db:lock after adding one)');
+ok('every file matches checksums.json (run node scripts/lock-migrations.mjs after adding one)');
 
 const ALTER = [
   `${num(1)}_add_note.sql`,

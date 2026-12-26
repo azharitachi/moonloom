@@ -2,6 +2,11 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.29.7
+
+- The root `package.json` no longer lists any `scripts`: how to lint, test, build, run the browser tests and publish the Console now lives only in `.github/workflows/`. Messages, the in-app wiki and script headers no longer tell people which commands to run.
+- `README.md` is now a short overview. `AGENTS.md` and `CLAUDE.md` added for AI coding agents.
+
 ## 1.29.6
 
 - `scripts/e2e-summary.mjs`: the run summary table also names each failed check's screenshot.

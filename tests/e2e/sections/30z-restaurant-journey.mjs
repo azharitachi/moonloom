@@ -14,12 +14,12 @@ import {
 } from '../harness.mjs';
 
 // Not a check of new rules: walks a restaurant store from the owner's setup to a shopper's order and saves a picture of every
-// screen (E2E_SHOTS=dir, files journey-NN-*.png). Run alone: npm run e2e -- --only=import,restaurant-journey
+// screen (E2E_SHOTS=dir, files journey-NN-*.png). Run alone: node tests/e2e/run.mjs --only=import,restaurant-journey
 section('restaurant-journey', async (page) => {
   const STATE = process.env.E2E_STATE;
   const DIR = process.env.E2E_SHOTS;
   if (!STATE || !DIR) {
-    console.log('  (skipped: needs npm run e2e and E2E_SHOTS)');
+    console.log('  (skipped: needs node tests/e2e/run.mjs and E2E_SHOTS)');
     return;
   }
   const sql = (query) =>

@@ -37,7 +37,7 @@ const password = arg('admin-password', process.env.ADMIN_PASSWORD || 'ChangeMe12
 
 if (!base || !(await alive(base))) {
   console.error(
-    `\nCannot reach the store${base ? ` at ${base}` : ''}.\nStart it first (npm run dev in another terminal, it listens on http://localhost:8787), or pass the address:\n  npm run demo -- --url=http://localhost:PORT\n`,
+    `\nCannot reach the store${base ? ` at ${base}` : ''}.\nStart it first (wrangler dev in another terminal, it listens on http://localhost:8787), or pass the address:\n  node scripts/demo-activity.mjs --url=http://localhost:PORT\n`,
   );
   process.exit(1);
 }

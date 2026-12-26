@@ -4,7 +4,7 @@ import { SideHead } from '../ui/dialogs.jsx';
 import { panel, toast } from '../ui/ui.js';
 
 // Change your own password (online Console, admins and sales partners). The owner's password is set with
-// `npm run cloud:console-sync`. Everyone else can change theirs here, and must do it the first time they sign in and after a
+// `node scripts/cloud-console-sync.mjs`. Everyone else can change theirs here, and must do it the first time they sign in and after a
 // reset (the sign-in page asks for it before anything else opens).
 function PasswordPanel({ close }) {
   const [current, setCurrent] = useState('');

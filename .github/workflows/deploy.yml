@@ -42,7 +42,7 @@ jobs:
           TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
           TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
         run: >
-          npm run cloud:console-sync --
+          node scripts/cloud-console-sync.mjs
           --keep-login
           --name=moonloom-console
           --account="$CLOUDFLARE_ACCOUNT_ID"

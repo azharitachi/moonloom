@@ -1,6 +1,6 @@
 // Browser tests for the operator Console: every screen, who sees what, signing by email, the emailed code before risky actions,
 // the store workflow and the caches. Runs the real Console server (people are posed with headers, like the unit tests) with a
-// stand-in for Resend, and drives it in Chromium. `npm run e2e` runs it after the shop tests; `npm run e2e:console` runs it alone.
+// stand-in for Resend, and drives it in Chromium. `node tests/e2e/run.mjs` runs it after the shop tests; `node tests/e2e/console.mjs` runs it alone.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

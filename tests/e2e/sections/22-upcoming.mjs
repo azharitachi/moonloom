@@ -249,7 +249,7 @@ section('upcoming', async (page) => {
     'the people waiting are emailed when the admin makes a product available, restocks it, or sets its price',
     async () => {
       const MAIL = process.env.E2E_MAIL;
-      if (!MAIL) return; // needs the mail stand-in that npm run e2e starts
+      if (!MAIL) return; // needs the mail stand-in that node tests/e2e/run.mjs starts
       const mails = async () => await (await fetch(`${MAIL}/_sent`)).json();
       const waitMail = async (to, re) => {
         for (let index = 0; index < 30; index++) {

@@ -1,9 +1,9 @@
 // Creates the next numbered migration file in db/migrations.
 //
-//   npm run db:new -- add_courier_notes        ->  db/migrations/0002_add_courier_notes.sql
+//   node scripts/new-migration.mjs add_courier_notes        ->  db/migrations/0002_add_courier_notes.sql
 //
-// Then write the change in it, run `npm run db:lock` to record its fingerprint, and apply it with
-// npm run db:migrate:local (D1) or npm run db:migrate:pg (Postgres). The same file runs on both.
+// Then write the change in it, run `node scripts/lock-migrations.mjs` to record its fingerprint, and apply it with
+// wrangler d1 migrations apply moonloom --local (D1) or node scripts/migrate.mjs up --pg (Postgres). The same file runs on both.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { helpIfAsked } from './lib/help.mjs';
@@ -16,7 +16,9 @@ const slug = String(process.argv[2] || '')
   .replace(/[^a-z0-9]+/g, '_')
   .replace(/^_+|_+$/g, '');
 if (!slug) {
-  console.error('Say what the change does, for example: npm run db:new -- add_courier_notes');
+  console.error(
+    'Say what the change does, for example: node scripts/new-migration.mjs add_courier_notes',
+  );
   process.exit(1);
 }
 const next = String(load().length + 1).padStart(4, '0');

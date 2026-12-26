@@ -9,7 +9,7 @@ section('team', async (page) => {
   const MAIL = process.env.E2E_MAIL;
   if (!STATE || !MAIL) {
     console.log(
-      '  (skipped: run through npm run e2e, it needs to change the test database and read emails)',
+      '  (skipped: run through node tests/e2e/run.mjs, it needs to change the test database and read emails)',
     );
     return;
   }
@@ -548,7 +548,9 @@ section('team', async (page) => {
 section('email-choices', async (page) => {
   const MAIL = process.env.E2E_MAIL;
   if (!MAIL) {
-    console.log('  (skipped: run through npm run e2e, it reads the emails the shop sends)');
+    console.log(
+      '  (skipped: run through node tests/e2e/run.mjs, it reads the emails the shop sends)',
+    );
     return;
   }
   const mails = async () => (await fetch(`${MAIL}/_sent`)).json();

@@ -1,7 +1,7 @@
 // Runs the Excel import against a running API, the same code as Admin -> Import.
 //
 //   node tests/manual/import-xlsx.mjs [file.xlsx] [--dry] [--mode=merge|replace]
-//   npm run test:import -- [file.xlsx] [--dry] [--mode=replace]
+//   node tests/manual/import-xlsx.mjs [file.xlsx] [--dry] [--mode=replace]
 //
 // Arguments
 //   file.xlsx         the workbook to import (default web/public/sample-store.xlsx)
@@ -9,7 +9,7 @@
 //   --mode=merge      (default) add new rows, update existing ones, keep everything else
 //   --mode=replace    make the catalogue match the workbook: products, categories and filters not in the file are removed
 // Environment variables
-//   API               address of the running server (default http://localhost:8787, i.e. `npm run dev`)
+//   API               address of the running server (default http://localhost:8787, i.e. `wrangler dev`)
 //   ADMIN_EMAIL, ADMIN_PASSWORD   the admin to sign in as (defaults: the seeded admin)
 import readXlsxFile from '../../web/node_modules/read-excel-file/node/index.js';
 import { sheetsToBody } from '../../web/src/admin/lib/xlsxSheets.js';

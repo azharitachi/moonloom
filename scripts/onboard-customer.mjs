@@ -1,5 +1,5 @@
 // Sets up a new customer: own database, own admin account, own subscription, own wrangler file, optionally published.
-// Easiest: run it with no options and answer the questions, or use the Console:  npm run console
+// Easiest: run it with no options and answer the questions, or use the Console:  node console/server/index.mjs
 //
 //   node scripts/onboard-customer.mjs                      guided: asks everything
 //   node scripts/onboard-customer.mjs --name="Acme Traders" --admin-email=owner@acme.pk --months=12 --max-products=100 --max-categories=20 --max-promotions=10 --remote
@@ -110,7 +110,7 @@ await runCli(async () => {
   Valid until   : ${currentOnboard.validUntilText}
   Limits        : ${['products', 'categories', 'promotions'].map((item, index) => `${currentOnboard.limits[['maxProducts', 'maxCategories', 'maxPromotions'][index]] || 'unlimited'} ${item}`).join(' · ')}
 ${currentOnboard.url ? `  Store         : ${currentOnboard.url}\n  Admin         : ${currentOnboard.url}/admin\n` : ''}
-  Next          : npm run console        (renew, update, reset the password... all from buttons)
+  Next          : node console/server/index.mjs        (renew, update, reset the password... all from buttons)
 `);
   closePrompt();
 });

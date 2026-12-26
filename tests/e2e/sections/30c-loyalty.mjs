@@ -16,7 +16,7 @@ import {
 section('loyalty', async (page) => {
   const STATE = process.env.E2E_STATE;
   if (!STATE) {
-    console.log('  (skipped: run through npm run e2e)');
+    console.log('  (skipped: run through node tests/e2e/run.mjs)');
     return;
   }
   const now = () => new Date().toISOString();

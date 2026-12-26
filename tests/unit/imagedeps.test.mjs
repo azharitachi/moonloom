@@ -1,4 +1,4 @@
-// npm run test:imagedeps : the online Console image installs only `dependencies` (npm ci --omit=dev, see console/Dockerfile).
+// node tests/unit/imagedeps.test.mjs : the online Console image installs only `dependencies` (npm ci --omit=dev, see console/Dockerfile).
 // Every package that the Console's own code imports must be one of them, or the container would fail when it starts.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';

@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 
 // The operator Console is a second app built with the same tools as the store: `npm --prefix web run build:console` writes
 // console/ui/dist, and the Console server (console/server) hands those files out. In development, `vite --config
-// vite.console.config.js` serves it on port 5174 and sends /api calls to a Console started with `npm run console`.
+// vite.console.config.js` serves it on port 5174 and sends /api calls to a Console started with `node console/server/index.mjs`.
 export default defineConfig({
   plugins: [react()],
   build: {

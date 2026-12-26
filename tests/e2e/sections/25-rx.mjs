@@ -22,7 +22,9 @@ import {
 section('rx', async (page) => {
   const STATE = process.env.E2E_STATE;
   if (!STATE) {
-    console.log('  (skipped: run through npm run e2e, it needs to change the test database)');
+    console.log(
+      '  (skipped: run through node tests/e2e/run.mjs, it needs to change the test database)',
+    );
     return;
   }
   const sql = (query) =>

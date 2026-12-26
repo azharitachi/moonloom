@@ -1,5 +1,5 @@
 // node scripts/e2e-summary.mjs
-// After `npm run e2e`: writes which stage failed and which browser tests failed to the GitHub run summary
+// After `node tests/e2e/run.mjs`: writes which stage failed and which browser tests failed to the GitHub run summary
 // (GITHUB_STEP_SUMMARY), and adds an error annotation for the first failed tests. Prints to the terminal when run outside GitHub.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';

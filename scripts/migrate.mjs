@@ -8,8 +8,8 @@
 //   --remote                 the live Cloudflare D1 database
 //   --config=wrangler.acme.toml   a customer's wrangler file (with --remote for their live database)
 //   --persist-to=DIR         local D1 state folder
-// Shortcuts: npm run db:migrate:local | db:migrate:remote | db:migrate:pg | db:status
-// To add a change to the database, create a new file with: npm run db:new -- add_something
+// Shortcuts: wrangler d1 migrations apply moonloom --local | db:migrate:remote | db:migrate:pg | db:status
+// To add a change to the database, create a new file with: node scripts/new-migration.mjs add_something
 import { helpIfAsked } from './lib/help.mjs';
 import * as migrations from './lib/migrations.mjs';
 import { connect, describeTarget, targetFromOpts } from './lib/subscription-core.mjs';

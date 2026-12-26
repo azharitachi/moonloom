@@ -1,6 +1,6 @@
 // Writes db/seed.sql: the SQL that fills a new database. It only writes the file; applying it is a separate step:
-//   npm run db:seed:local | db:seed:remote | db:seed:empty:local | db:seed:empty:remote   (these run this script and apply the file to D1)
-//   npm run db:pg:apply                                                                    (writes + applies to Postgres)
+//   node scripts/seed.mjs [--empty]   (these run this script and apply the file to D1)
+//   node scripts/pg-apply.mjs   (writes + applies to Postgres)
 //
 //   node scripts/seed.mjs [--empty] [--preset=<id>]
 //

@@ -98,7 +98,7 @@ export async function teamRoutes({ method, path, body, query, m: match }) {
   if (method === 'POST' && path === '/api/team/add') {
     if (CLOUD && !me.roleKnown)
       throw new UserError(
-        'The sign-in page is out of date, so sales partners could get full access. Run npm run cloud:console-sync first.',
+        'The sign-in page is out of date, so sales partners could get full access. Update the online Console from the computer it was set up from first.',
       );
     const role = body.role === 'admin' ? 'admin' : 'manager';
     if (role === 'admin' && !(await seen()).own)

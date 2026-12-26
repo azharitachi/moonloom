@@ -1,5 +1,5 @@
 // The authority connectors against a stand-in server over real HTTP: success, wrong credentials, duplicates, the sums,
-// credit notes and an unreachable server. Run: npm run test:authority
+// credit notes and an unreachable server. Run: node tests/unit/authority.test.mjs
 import assert from 'node:assert/strict';
 import { ALL } from '../../api/shared/services/authority/registry.js';
 import { send, Unreachable } from '../../api/shared/services/authority/client.js';

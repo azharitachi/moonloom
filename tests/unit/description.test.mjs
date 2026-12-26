@@ -1,4 +1,4 @@
-// npm run test:description : how a product description with new lines and bullets is split for the product page.
+// node tests/unit/description.test.mjs : how a product description with new lines and bullets is split for the product page.
 import assert from 'node:assert/strict';
 import { descriptionBlocks } from '../../web/src/shared/lib/description.js';
 
