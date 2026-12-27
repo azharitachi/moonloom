@@ -120,7 +120,8 @@ export async function update(db, id, data) {
   await db.batch([
     [
       `UPDATE products SET category_id = ?, name = ?, slug = ?, description = ?, price = ?,
-         compare_at_price = ?, cost_price = ?, images = ?, video_url = ?, is_active = ?, is_featured = ? WHERE id = ?`,
+         compare_at_price = ?, cost_price = ?, images = ?, video_url = ?, is_active = ?, is_featured = ?,
+         archived_at = CASE WHEN ? = 1 THEN NULL ELSE archived_at END WHERE id = ?`,
       [
         data.category_id,
         data.name,
@@ -133,6 +134,7 @@ export async function update(db, id, data) {
         data.video_url || null,
         data.is_active,
         data.is_featured,
+        data.is_active ? 1 : 0, // showing a product again takes it out of the archive
         id,
       ],
     ],
@@ -145,4 +147,17 @@ export async function update(db, id, data) {
   return findById(db, id);
 }
 
-export const remove = (db, id) => db.run('DELETE FROM products WHERE id = ?', [id]);
+// A product that was ordered or booked is archived: hidden everywhere but kept, so order history, reports and returns still make sense.
+// One that never was is deleted for good. Returns what happened: 'archived' or 'deleted'.
+export async function remove(db, id) {
+  const used = await db.first(
+    `SELECT (SELECT COUNT(*) FROM order_items WHERE product_id = ?) + (SELECT COUNT(*) FROM appointments WHERE product_id = ?) AS n`,
+    [id, id],
+  );
+  if (Number(used?.n) > 0) {
+    await db.run('UPDATE products SET is_active = 0, archived_at = ? WHERE id = ?', [nowIso(), id]);
+    return 'archived';
+  }
+  await db.run('DELETE FROM products WHERE id = ?', [id]);
+  return 'deleted';
+}

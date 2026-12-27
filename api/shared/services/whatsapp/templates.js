@@ -28,6 +28,33 @@ export const TEMPLATES = {
     gaps: ['Shopper first name', 'Order number', 'Store name'],
     setting: 'order_shipped',
   },
+  appointment_confirmed: {
+    label: 'Appointment booked',
+    when: 'Right after an appointment is booked.',
+    body: 'Hi {{1}}, your appointment at {{2}} is booked: {{3}} on {{4}} at {{5}}. Booking number {{6}}.',
+    gaps: [
+      'Customer first name',
+      'Store name',
+      'Service',
+      'Date, for example Saturday 12 December',
+      'Time, for example 3:30 pm',
+      'Booking number',
+    ],
+    setting: 'appointment_confirmed',
+  },
+  appointment_reminder: {
+    label: 'Appointment reminder',
+    when: 'Before the appointment, when you turn reminders on.',
+    body: 'Hi {{1}}, a reminder of your appointment at {{2}}: {{3}} on {{4}} at {{5}}. Please let us know if you cannot make it.',
+    gaps: [
+      'Customer first name',
+      'Store name',
+      'Service',
+      'Date, for example Saturday 12 December',
+      'Time, for example 3:30 pm',
+    ],
+    setting: 'appointment_reminder',
+  },
   order_delivered: {
     label: 'Order delivered',
     when: 'When the order is marked as delivered.',
@@ -50,6 +77,16 @@ export const EVENTS = [
     hint: 'Sent when you mark the order shipped.',
   },
   { key: 'order_delivered', label: 'Delivered', hint: 'Sent when you mark the order delivered.' },
+  {
+    key: 'appointment_confirmed',
+    label: 'Appointment booked',
+    hint: 'Sent when an appointment is booked (appointment stores).',
+  },
+  {
+    key: 'appointment_reminder',
+    label: 'Appointment reminder',
+    hint: 'Sent before an appointment, when reminders are on (appointment stores).',
+  },
 ];
 
 // WhatsApp refuses new lines, tabs and long gaps inside a filled-in value.
@@ -61,10 +98,22 @@ export const clean = (value, max = 200) =>
     .slice(0, max) || '-';
 
 // The values for a template's numbered gaps, in order.
-export function paramsFor(name, order, { storeName, money }) {
+export function paramsFor(name, order, { storeName, money, appointment = null }) {
   const first = String(order.customer_name || 'there')
     .trim()
     .split(/\s+/)[0];
+  if (name === 'appointment_confirmed' || name === 'appointment_reminder') {
+    const parts = [
+      first,
+      storeName,
+      appointment?.service,
+      appointment?.dayText,
+      appointment?.timeText,
+    ];
+    return (name === 'appointment_confirmed' ? [...parts, order.order_number] : parts).map((item) =>
+      clean(item),
+    );
+  }
   const base = [first, order.order_number, storeName];
   if (name === 'order_confirmed') return [...base, money(order.total)].map((item) => clean(item));
   if (name === 'order_shipped') {

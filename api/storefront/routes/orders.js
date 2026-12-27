@@ -9,6 +9,7 @@ import * as returns from '../../shared/services/orders/returns.js';
 import * as settingsRepo from '../../shared/repos/settingsRepo.js';
 import * as orderService from '../../shared/services/orders/index.js';
 import { orderGate } from '../services/orders/gate.js';
+import * as appointmentsConfig from '../../shared/services/appointments/config.js';
 import * as track from '../../shared/services/orders/track.js';
 import { saveReturnFile } from '../services/orders/returnFiles.js';
 import * as payment from '../../shared/services/orders/payment.js';
@@ -23,6 +24,7 @@ const app = new Hono();
 app.post('/', appOnly('GUARD_ORDERS'), async (context) => {
   const body = await context.req.json();
   const ip = clientIp(context);
+  await appointmentsConfig.assertShopOpen(context.get('db')); // a store that only takes bookings sells nothing else
   await restaurant.assertOpen(context.get('db')); // a restaurant whose kitchen is closed takes no orders
   await orderGate(context.get('db'), context.env, body, ip);
   const result = await orderService.placeOrder(

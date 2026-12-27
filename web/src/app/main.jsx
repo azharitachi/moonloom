@@ -13,6 +13,7 @@ import '../shared/styles/ui.css';
 import '../shared/styles/layout.css';
 import '../storefront/styles/shop.css';
 import '../storefront/styles/listing.css';
+import '../storefront/styles/book.css';
 import '../shared/components/staff/impersonation.css';
 import '../admin/styles/admin.css';
 import '../admin/styles/admin-theme.css';

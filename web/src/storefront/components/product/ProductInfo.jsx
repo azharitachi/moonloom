@@ -16,6 +16,8 @@ import ProductDetails from './ProductDetails.jsx';
 import Stars from './Stars.jsx';
 import Icon from '../../../shared/components/ui/Icon.jsx';
 import VariantPicker, { optionsFor } from './VariantPicker.jsx';
+import { useBookable } from '../../hooks/useBookable.js';
+import { hoursText } from '../../../shared/lib/appointments.js';
 
 // "★★★★☆ 4.5 · 12 reviews": the shopper's first look at what others think. It jumps to the reviews.
 function RatingLine({ summary }) {
@@ -70,6 +72,8 @@ export default function ProductInfo({ product, summary }) {
   };
   const [sel, setSel] = useState(() => settle({}, 0));
   const [qty, setQty] = useState(1);
+  const bookable = useBookable();
+  const service = bookable.services.find((item) => item.id === product.id);
   const [showError, setShowError] = useState(false);
   // Once the buy bar has scrolled out of sight (desktop), a slim bar at the top keeps the price and "Add to cart" in reach.
   const buyRef = useRef(null);
@@ -139,6 +143,39 @@ export default function ProductInfo({ product, summary }) {
     });
     openCart(); // the cart opens beside the page, so the shopper sees what was added and can keep browsing
   };
+
+  // A service booked at a time: no cart, a "Book" button that starts the booking with this service chosen.
+  if (service) {
+    return (
+      <div className="pinfo" data-testid="service-info">
+        <div className="row between" style={{ alignItems: 'start' }}>
+          <h1>{product.name}</h1>
+        </div>
+        <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+          <span className="pinfo-price">
+            <Price price={service.fromPrice} from={service.toPrice > service.fromPrice} />
+          </span>
+          <span className="tag-inline">{hoursText(service.duration)}</span>
+        </div>
+        <div className="buybar">
+          <div className="buybar-price">
+            <span className="muted">Takes</span>
+            <strong>{hoursText(service.duration)}</strong>
+          </div>
+          <Button to={`/book?service=${service.id}`} className="grow" data-testid="book-this">
+            Book this service
+          </Button>
+        </div>
+        <ul className="trust">
+          <li>
+            <Icon name="calendar" /> Pick your day and time. Free changes up to{' '}
+            {bookable.cancelHours} hours before
+          </li>
+        </ul>
+        <ProductDetails product={product} freeOver={settings.freeShippingOver} />
+      </div>
+    );
+  }
 
   // Not on sale yet: show when it comes and what it will cost (if announced), and let shoppers ask to be told. No cart.
   if (product.upcoming) {

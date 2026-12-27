@@ -798,6 +798,25 @@ export async function writeRestaurant(db, item) {
     /* an old database without the table keeps working */
   }
 }
+// Appointments: services booked at a time with a person. The Console switches it; the store sets up its people and rules itself (kept when switched off).
+export async function readAppointments(db) {
+  try {
+    const result = (await db.rows('SELECT enabled FROM store_appointments WHERE id = 1'))[0];
+    return { enabled: !!Number(result?.enabled) };
+  } catch {
+    return { enabled: false };
+  }
+}
+export async function writeAppointments(db, item) {
+  const now = new Date().toISOString();
+  await db.exec(`INSERT INTO store_appointments (id, enabled, updated_at) VALUES (1, ${item.enabled ? 1 : 0}, ${lit(now)})
+    ON CONFLICT (id) DO UPDATE SET enabled = excluded.enabled, updated_at = excluded.updated_at;`);
+  try {
+    await db.exec('UPDATE store_version SET n = n + 1 WHERE id = 1;'); // the shop rebuilds what it remembered
+  } catch {
+    /* an old database without the table keeps working */
+  }
+}
 // Time slots: the service provider switches the feature; the store sets up the weeks itself (kept when switched off).
 export async function readSlots(db) {
   try {

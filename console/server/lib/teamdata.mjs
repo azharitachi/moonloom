@@ -85,6 +85,14 @@ export async function resetManagerPassword(email) {
   await plain(db.teamPassword(email, hashPassword(pw)));
   return { email, password: pw };
 }
+// Gives a person a new password only after `deliver(password)` has worked (it emails it), so a failed email never leaves
+// someone with a password nobody knows.
+export async function issueLogin(email, deliver) {
+  email = cleanEmail(email);
+  const pw = makePassword();
+  await deliver(pw);
+  await plain(db.teamPassword(email, hashPassword(pw)));
+}
 export async function removeMember(email) {
   email = cleanEmail(email);
   await plain(db.teamRemove(email));

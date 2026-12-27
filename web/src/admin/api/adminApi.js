@@ -91,6 +91,32 @@ export const adminApi = {
     get: () => request('/admin/tax'),
     save: (body) => request('/admin/tax', { method: 'PUT', body }),
   },
+  appointments: {
+    overview: () => request('/admin/appointments'),
+    saveSettings: (body) => request('/admin/appointments', { method: 'PUT', body }),
+    day: (day) => request(`/admin/appointments/day/${day}`),
+    list: (params) => request(`/admin/appointments/list${toQuery(params)}`),
+    get: (id) => request(`/admin/appointments/item/${id}`),
+    times: (params) => request(`/admin/appointments/times${toQuery(params)}`),
+    book: (body) => request('/admin/appointments/book', { method: 'POST', body }),
+    cancel: (id, reason) =>
+      request(`/admin/appointments/item/${id}/cancel`, { method: 'POST', body: { reason } }),
+    status: (id, status) =>
+      request(`/admin/appointments/item/${id}/status`, { method: 'POST', body: { status } }),
+    move: (id, body) => request(`/admin/appointments/item/${id}/move`, { method: 'POST', body }),
+    services: () => request('/admin/appointments/services'),
+    saveService: (id, body) =>
+      request(`/admin/appointments/services/${id}`, { method: 'PUT', body }),
+    providers: () => request('/admin/appointments/providers'),
+    createProvider: (body) => request('/admin/appointments/providers', { method: 'POST', body }),
+    saveProvider: (id, body) =>
+      request(`/admin/appointments/providers/${id}`, { method: 'PUT', body }),
+    removeProvider: (id) => request(`/admin/appointments/providers/${id}`, { method: 'DELETE' }),
+    addOff: (id, body) =>
+      request(`/admin/appointments/providers/${id}/off`, { method: 'POST', body }),
+    removeOff: (id, offId) =>
+      request(`/admin/appointments/providers/${id}/off/${offId}`, { method: 'DELETE' }),
+  },
   restaurant: {
     board: () => request('/admin/restaurant'),
     kitchen: (body) => request('/admin/restaurant', { method: 'PUT', body }),

@@ -1,0 +1,326 @@
+/* Booking an appointment: choose a service, a person, a time, then confirm */
+.bk {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .bk {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .bk-summary {
+    position: sticky;
+    top: calc(var(--top-h) + 16px);
+  }
+}
+.bk h1 {
+  margin: 0 0 4px;
+}
+.bk-steps {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.bk-steps li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--track);
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.bk-steps li.on {
+  background: var(--primary);
+  color: #fff;
+}
+.bk-steps li.done {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.bk-steps li button {
+  all: unset;
+  cursor: pointer;
+}
+.bk-group {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.bk-list {
+  display: grid;
+  gap: 10px;
+}
+.bk-service {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.bk-service:hover,
+.bk-service:focus-visible {
+  border-color: var(--primary);
+}
+.bk-service img,
+.bk-service .bk-ph {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: none;
+  background: var(--primary-soft);
+}
+.bk-service .bk-main {
+  flex: 1;
+  min-width: 0;
+}
+.bk-service strong {
+  display: block;
+}
+.bk-service small {
+  color: var(--muted);
+}
+.bk-price {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bk-person {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.bk-person .bk-face {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+.bk-person h3 {
+  margin: 0;
+}
+.bk-person p {
+  margin: 6px 0;
+  color: var(--ink-2);
+}
+.bk-bio {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bk-bio.open {
+  display: block;
+}
+.bk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.bk-tags span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.8rem;
+}
+.bk-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.bk-person-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.bk-days {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scroll-snap-type: x proximity;
+}
+.bk-day {
+  flex: none;
+  min-width: 62px;
+  padding: 8px 6px;
+  text-align: center;
+  font: inherit;
+  color: inherit;
+  line-height: 1.25;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.bk-day small {
+  display: block;
+  color: var(--muted);
+}
+.bk-day b {
+  font-size: 1.15rem;
+}
+.bk-day[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.bk-day[aria-pressed='true'] small {
+  color: inherit;
+}
+.bk-day:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.bk-part {
+  margin: 12px 0 6px;
+  font-size: 0.86rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.bk-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bk-time {
+  padding: 10px 14px;
+  min-width: 92px;
+  font: inherit;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.bk-time[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.bk-summary {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.bk-summary h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+.bk-summary dl {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.bk-summary dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.bk-summary dd {
+  margin: 0;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bk-summary dd button {
+  all: unset;
+  cursor: pointer;
+  color: var(--primary);
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.bk-total {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.bk-policy {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.bk-state {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.bk-state .success-mark {
+  flex: none;
+}
+.bk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.bk-kv {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px 12px;
+  margin: 0;
+}
+.bk-kv dt {
+  color: var(--muted);
+}
+.bk-kv dd {
+  margin: 0;
+  font-weight: 600;
+}
+.topbar-book {
+  white-space: nowrap;
+  gap: 6px;
+}
+/* with the cart docked beside the page there is little room in the header: the button then keeps only its icon */
+@container (max-width: 1100px) {
+  .topbar-book-text {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .topbar-book {
+    display: none;
+  }
+  .bk-person {
+    grid-template-columns: 64px 1fr;
+  }
+  .bk-person .bk-face {
+    width: 64px;
+    height: 64px;
+    font-size: 1.4rem;
+  }
+}

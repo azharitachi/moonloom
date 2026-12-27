@@ -16,6 +16,7 @@ import {
   RxRow,
   SlotsRow,
   RestaurantRow,
+  AppointmentsRow,
   TaxRow,
   TeamRow,
   WarehouseRow,
@@ -259,6 +260,7 @@ export default function SubscriptionTab({ med, status }) {
                 <IntegrationsRow item={med} text={status} />
                 <RxRow item={med} text={status} />
                 <RestaurantRow item={med} text={status} />
+                <AppointmentsRow item={med} text={status} />
                 <SlotsRow item={med} text={status} />
                 <WhatsappRow item={med} text={status} />
                 <InboxRow item={med} text={status} />

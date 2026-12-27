@@ -28,6 +28,7 @@ const QUICK = [
   ['low', 'Low stock'],
   ['sale', 'On sale'],
   ['featured', 'Recommended'],
+  ['archived', 'Archived'],
 ];
 
 const stockPill = (product) => {
@@ -71,7 +72,9 @@ const COLUMNS = [
     key: 'is_active',
     label: 'Store',
     render: (item) =>
-      isUpcoming(item.launch) && item.is_active ? (
+      item.archived_at ? (
+        <Badge tone="neutral">Archived</Badge>
+      ) : isUpcoming(item.launch) && item.is_active ? (
         <Badge tone="warn">{comingLabel(item.launch)}</Badge>
       ) : (
         <Badge tone={item.is_active ? 'ok' : 'neutral'}>

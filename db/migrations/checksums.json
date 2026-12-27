@@ -23,5 +23,7 @@
   "0022_whatsapp.sql": "1d0973568814bf670073f551233ea59f8af48664619a89a466ed6953e1f0f9c4",
   "0023_whatsapp_tag.sql": "135f42e6e1b673341c11ed030bb72f67ca76af3341f64490ba020d3b07edd90f",
   "0024_restaurant.sql": "8df482e9046d1f0118307cbf7d733df2417e5fd0e6d7049765978af67e3568ee",
-  "0025_impersonation.sql": "97f161e0fecfcec9cf3c49bf887977c9eae9d90ff8d982a2e92e9ac2af5fa282"
+  "0025_impersonation.sql": "97f161e0fecfcec9cf3c49bf887977c9eae9d90ff8d982a2e92e9ac2af5fa282",
+  "0026_appointments.sql": "362f6db95d818586c9b260704762e22e2567c382a8d0a0c2140ffc13e47f8c5f",
+  "0027_product_archive.sql": "cdf5ba46fc7e37e867bbf55d5bebfc54bdf67dd8e9fe565c44d28950a3484b48"
 }

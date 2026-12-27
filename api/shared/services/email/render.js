@@ -7,7 +7,9 @@ import {
   productBlock,
   returnBlock,
   trackingBlock,
+  appointmentBlock,
 } from './blocks.js';
+import { dayText, timeText } from '../appointments/time.js';
 import { esc, fill, paragraphs } from './html.js';
 import { wrap } from './layouts.js';
 import { paletteFor } from './palette.js';
@@ -82,6 +84,12 @@ export function renderEmail(key, data, config, site, baseUrl = '') {
     seller_note: data.ret?.seller_note || '',
     product_name: data.product?.name || '',
     product_price: data.product?.price ? money(data.product.price) : '',
+    service_name: data.appointment?.service || '',
+    provider_name: data.appointment?.provider || '',
+    appointment_date: data.appointment ? dayText(data.appointment.day) : '',
+    appointment_time: data.appointment ? timeText(data.appointment.start) : '',
+    place_note: data.place || '',
+    cancel_note: data.note || '',
     address: order?.address,
     city: order?.city,
     email: order?.email || user?.email,
@@ -95,14 +103,24 @@ export function renderEmail(key, data, config, site, baseUrl = '') {
         ? data.product
           ? `/product/${data.product.slug}`
           : '/shop'
-        : tpl.button_link === '/account' && order && !order.user_id
-          ? `/track?number=${encodeURIComponent(order.order_number)}`
-          : tpl.button_link;
+        : tpl.button_link === '/appointments' && order
+          ? `/appointments?number=${encodeURIComponent(order.order_number)}`
+          : tpl.button_link === '/account' && order && !order.user_id
+            ? `/track?number=${encodeURIComponent(order.order_number)}`
+            : tpl.button_link;
   const href = /^https?:/.test(link) ? link : baseUrl + link;
   const content =
     paragraphs(tpl.body, vars, currentPaletteFor) +
     (key.startsWith('product_') && data.product
       ? productBlock(data.product, currentPaletteFor, money, baseUrl)
+      : '') +
+    (key.startsWith('appointment_') && data.appointment
+      ? appointmentBlock(
+          data.appointment,
+          currentPaletteFor,
+          money,
+          `${dayText(data.appointment.day)}, ${timeText(data.appointment.start)}`,
+        )
       : '') +
     (tr ? trackingBlock(tr, currentPaletteFor) : '') +
     (key.startsWith('return_') ? returnBlock(data.ret, currentPaletteFor, money) : '') +
@@ -111,7 +129,7 @@ export function renderEmail(key, data, config, site, baseUrl = '') {
       : '') +
     (order?.payment_method === 'bank_transfer' &&
     data.bank &&
-    ['order_placed', 'status_pending'].includes(key)
+    ['order_placed', 'status_pending', 'appointment_booked'].includes(key)
       ? bankBlock(data.bank, order, currentPaletteFor, money)
       : '') +
     button(fill(tpl.button_text, vars, false), href, currentPaletteFor);

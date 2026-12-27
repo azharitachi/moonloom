@@ -130,3 +130,14 @@ export function bankBlock(bank, order, item, money) {
 ${bank.other ? `<p style="margin:8px 0 0;font-size:13px;color:${item.ink}">${esc(bank.other)}</p>` : ''}
 ${send.length ? `<p style="margin:10px 0 0;font-size:13px;color:${item.muted}">After paying, send a photo of the receipt with your order number to ${send.join(' or ')}.</p>` : ''}</div>`;
 }
+
+// What was booked: the service, who with, when and what it costs.
+export function appointmentBlock(appointment, item, money, whenText) {
+  const row = (key, value) =>
+    value
+      ? `<tr><td style="padding:4px 0;font-size:13px;color:${item.muted};width:110px;vertical-align:top">${key}</td><td style="padding:4px 0;font-size:14px;color:${item.ink};font-weight:700">${esc(value)}</td></tr>`
+      : '';
+  return `<div style="margin:18px 0 8px;padding:16px 18px;background:${item.soft};border-radius:${item.radius}px">
+<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:${item.muted};font-weight:700;margin-bottom:6px">Booking ${esc(appointment.number)}</div>
+<table role="presentation" cellpadding="0" cellspacing="0">${row('Service', appointment.service)}${row('With', appointment.provider)}${row('When', whenText)}${row('Takes', `${appointment.duration} minutes`)}${row('Price', money(appointment.price))}</table></div>`;
+}

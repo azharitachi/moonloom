@@ -10,6 +10,7 @@ import {
   posFlow,
   rxFlow,
   restaurantFlow,
+  appointmentsFlow,
   slotsFlow,
   taxFlow,
   teamFlow,
@@ -233,6 +234,22 @@ export function RestaurantRow({ item, text }) {
       }
       button={on ? 'Change restaurant' : 'Turn on restaurant'}
       onClick={() => restaurantFlow(item, on)}
+    />
+  );
+}
+export function AppointmentsRow({ item, text }) {
+  const on = !!text.appointments?.enabled;
+  return (
+    <Row
+      title="Appointments"
+      on={on}
+      summary={
+        on
+          ? 'Services are booked at a time with a person (salon, spa, car wash, clinic). The store has Calendar and Team and services pages, and customers book at /book.'
+          : 'Off. Turn it on for salons, spas, barbers, car washes and other businesses that work by appointment.'
+      }
+      button={on ? 'Change appointments' : 'Turn on appointments'}
+      onClick={() => appointmentsFlow(item, on)}
     />
   );
 }

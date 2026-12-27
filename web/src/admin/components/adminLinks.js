@@ -22,6 +22,20 @@ export const GROUPS = [
       ['/admin/whatsapp', 'WhatsApp', 'chat', false, 'Order messages on WhatsApp and your credits'],
       ['/admin/payments', 'Payments', 'cash', false, 'Connect JazzCash: card, wallet and vouchers'],
       ['/admin/menu', 'Menu', 'grid', false, 'Mark dishes available, open or close the kitchen'],
+      [
+        '/admin/appointments',
+        'Appointments',
+        'calendar',
+        false,
+        'The day by person, bookings, who came and cancellations',
+      ],
+      [
+        '/admin/providers',
+        'Team and services',
+        'users',
+        false,
+        'Who takes appointments, their hours, and the services you book',
+      ],
       ['/admin/products', 'Products', 'tag', false, 'Your catalogue, prices and stock'],
       ['/admin/promotions', 'Promotions', 'tag', false, 'Sales, bundles and codes'],
       ['/admin/categories', 'Categories', 'grid', false, 'Groups shoppers browse by'],
@@ -130,6 +144,8 @@ const NEEDS = {
   '/admin/slots': 'settings.view',
   '/admin/whatsapp': 'settings.view',
   '/admin/menu': 'products.view',
+  '/admin/appointments': 'appointments.view',
+  '/admin/providers': 'appointments.view',
   '/admin/marketing': OWNER,
   '/admin/filters': 'filters.view',
   '/admin/appearance': 'appearance.view',
@@ -169,6 +185,7 @@ const PAYMENTS_PATH = '/admin/payments';
 const SLOTS_PATH = '/admin/slots';
 const WHATSAPP_PATH = '/admin/whatsapp';
 const MENU_PATH = '/admin/menu';
+const APPOINTMENT_PATHS = ['/admin/appointments', '/admin/providers'];
 // f = the store's switches: { restaurant, branches, pos, rx, warehouses, stock, fbr, tax, authority, couriers, payments, slots, whatsapp }
 const shown = (line, item) =>
   (item.fbr || line[0] !== FBR_PATH) &&
@@ -183,6 +200,7 @@ const shown = (line, item) =>
   (item.slots || line[0] !== SLOTS_PATH) &&
   (item.whatsapp || line[0] !== WHATSAPP_PATH) &&
   (item.restaurant || line[0] !== MENU_PATH) &&
+  (item.appointments || !APPOINTMENT_PATHS.includes(line[0])) &&
   (item.warehouses || line[0] !== WAREHOUSES_PATH) &&
   (item.stock || line[0] !== STOCK_PATH);
 // Permission areas that belong to a module this store has not switched on are not offered (and not listed for staff).
@@ -190,6 +208,7 @@ const MODULE_PAGES = {
   messages: ['/admin/inbox'],
   couriers: ['/admin/couriers'],
   branches: ['/admin/branches', '/admin/warehouses'],
+  appointments: ['/admin/appointments'],
 };
 export const areaEnabled = (area, features) =>
   !MODULE_PAGES[area] || MODULE_PAGES[area].some((page) => shown([page], features));
@@ -218,6 +237,13 @@ const SECTIONS = [
     'box',
     'Confirm, ship and deliver',
     ['/admin/orders', '/admin/couriers', '/admin/slots'],
+  ],
+  [
+    'appointments',
+    'Appointments',
+    'calendar',
+    'Bookings by day, your team and their services',
+    ['/admin/appointments', '/admin/providers'],
   ],
   [
     'products',
@@ -295,6 +321,8 @@ const TAB_LABEL = {
   '/admin/activity': 'Activity log',
   '/admin/whatsapp': 'WhatsApp',
   '/admin/menu': 'Menu',
+  '/admin/appointments': 'Calendar',
+  '/admin/providers': 'Team and services',
   '/admin/reports': 'Sales and stock',
 };
 // Only what this store has switched on and this person may open. A section with nothing left disappears; one page left means no tabs.

@@ -254,6 +254,11 @@ export async function changeStatus(db, id, status, tracking) {
   if (order.fulfilment?.method === 'walkin')
     throw badRequest('This is a counter sale. Reverse it with a refund at the till.');
   if (order.status === status) return order;
+  // an appointment's order follows the appointment: it is cancelled, completed or marked as a no-show under Appointments
+  if (await db.first('SELECT 1 AS x FROM appointments WHERE order_id = ?', [id]).catch(() => null))
+    throw badRequest(
+      'This is an appointment. Change it under Appointments, so its time is kept in step.',
+    );
   // pharmacy: nothing moves until the pharmacist has approved the prescription (cancelling is always allowed)
   if (
     order.rx &&

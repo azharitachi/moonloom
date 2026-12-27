@@ -22,6 +22,12 @@ export default function Footer() {
   if (nav.show_new) shopLinks.push({ label: nav.new_label, url: '/shop?sort=newest' });
   if (nav.show_sale) shopLinks.push({ label: nav.sale_label, url: '/shop?sale=1' });
   const help = [
+    ...(currentUseSettings.appointments
+      ? [
+          { label: 'Book an appointment', url: '/book' },
+          { label: 'My appointments', url: '/appointments' },
+        ]
+      : []),
     { label: 'Contact us', url: '/contact' },
     { label: 'Track your order', url: '/track' },
     { label: 'My account', url: '/shopper' },
@@ -34,12 +40,14 @@ export default function Footer() {
           <Brand light />
           {about && <p>{about}</p>}
         </div>
-        <div className="footer-col">
-          <h4>Shop</h4>
-          {shopLinks.map((shopLink) => (
-            <FootLink key={shopLink.url} l={shopLink} />
-          ))}
-        </div>
+        {!currentUseSettings.appointmentsOnly && (
+          <div className="footer-col">
+            <h4>Shop</h4>
+            {shopLinks.map((shopLink) => (
+              <FootLink key={shopLink.url} l={shopLink} />
+            ))}
+          </div>
+        )}
         <div className="footer-col">
           <h4>Help</h4>
           {help.map((entry) => (

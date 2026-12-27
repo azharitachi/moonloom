@@ -8,6 +8,17 @@ export const sampleData = (site) => ({
   },
   product: { name: 'Sample product one', slug: 'sample-product-one', price: 2400, image: '' },
   user: { name: 'Ayesha Khan', email: 'ayesha@example.com' },
+  appointment: {
+    number: 'ML-261119-0042',
+    service: 'Haircut and blow dry',
+    provider: 'Sana',
+    day: '2026-12-12',
+    start: '15:30',
+    duration: 60,
+    price: 2500,
+  },
+  place: 'Find us on the first floor of the Garden Plaza.',
+  note: 'There is no charge for this cancellation.',
   order: {
     order_number: 'ML-261119-0042',
     customer_name: 'Ayesha Khan',

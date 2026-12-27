@@ -175,8 +175,8 @@ try {
   // ---- the team
   currentOwner = await owner('POST', '/api/team/add', { email: 'm@x.com' });
   ok(
-    'owner adds a manager and gets a password once',
-    currentOwner.status === 200 && currentOwner.password.length >= 12,
+    'adding a sales partner hands over no password: it is emailed to them when they sign',
+    currentOwner.status === 200 && currentOwner.password === undefined,
   );
   currentOwner = await owner('POST', '/api/team/add', { email: 'm@x.com' });
   ok('same person cannot be added twice', currentOwner.status === 400);

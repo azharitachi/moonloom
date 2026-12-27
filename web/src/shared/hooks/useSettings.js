@@ -13,6 +13,7 @@ export const useFeatures = () => {
     slotsLive: !!currentUseSettings.slotsLive,
     whatsapp: !!currentUseSettings.waUpdates,
     restaurant: !!currentUseSettings.restaurant,
+    appointments: !!currentUseSettings.appointments,
     pos: currentUseSettings.pos,
     rx: currentUseSettings.rx,
     inbox: !!currentUseSettings.inbox,

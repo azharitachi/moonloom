@@ -4,6 +4,9 @@ import { Hono } from 'hono';
 import * as jazzcash from '../../shared/services/jazzcash/index.js';
 import * as orders from '../../shared/repos/orderRepo.js';
 import { queueBranchOrder, queueEmail } from '../../shared/services/email/index.js';
+import * as booking from '../../shared/services/appointments/booking.js';
+import { getConfig } from '../../shared/services/appointments/config.js';
+import { announce as announce2 } from '../../shared/services/appointments/notify.js';
 
 const app = new Hono();
 
@@ -23,6 +26,11 @@ const fieldsOf = async (context) => {
 const announce = async (context, out) => {
   if (!out?.fresh) return;
   const placed = await orders.findById(context.get('db'), out.order_id);
+  const visit = await booking.findByOrder(context.get('db'), out.order_id).catch(() => null);
+  if (visit) {
+    announce2(context, await getConfig(context.get('db')), 'appointment_booked', visit); // an appointment is announced as one
+    return;
+  }
   queueEmail(context, 'order_placed', { order: placed });
   queueBranchOrder(context, placed);
 };
@@ -32,8 +40,9 @@ const back = async (context) => {
   const out = await jazzcash.settle(context.get('db'), await fieldsOf(context));
   if (!out) return context.redirect('/', 303);
   await announce(context, out);
+  const visit = await booking.findByOrder(context.get('db'), out.order_id).catch(() => null);
   return context.redirect(
-    `/order/${encodeURIComponent(out.order_number)}?payment=${out.state}`,
+    `/${visit ? 'appointment' : 'order'}/${encodeURIComponent(out.order_number)}?payment=${out.state}`,
     303,
   );
 };

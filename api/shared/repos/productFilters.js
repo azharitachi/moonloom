@@ -11,11 +11,12 @@ const STOCK =
   '(SELECT COALESCE(SUM(v.stock), 0) FROM product_variants v WHERE v.product_id = p.id)';
 export const QUICK = {
   visible: 'p.is_active = 1',
-  hidden: 'p.is_active = 0',
+  hidden: 'p.is_active = 0 AND p.archived_at IS NULL',
   out: `${STOCK} <= 0`,
   low: `${STOCK} > 0 AND ${STOCK} <= 3`,
   sale: 'p.compare_at_price IS NOT NULL AND p.compare_at_price > p.price',
   featured: 'p.is_featured = 1',
+  archived: 'p.archived_at IS NOT NULL',
 };
 
 export function buildWhere(filters) {
@@ -28,6 +29,7 @@ export function buildWhere(filters) {
   }
   if (filters.featured) where.push('p.is_featured = 1');
   if (filters.quick && QUICK[filters.quick]) where.push(QUICK[filters.quick]); // the admin's quick filters (unknown names are ignored)
+  if (filters.quick !== 'archived') where.push('p.archived_at IS NULL'); // archived products are only seen in their own view
   if (filters.q) {
     const like = `%${filters.q.toLowerCase()}%`;
     if (filters.activeOnly) {

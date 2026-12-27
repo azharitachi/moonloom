@@ -6,10 +6,12 @@ import Footer from './Footer.jsx';
 import Header from './Header.jsx';
 import MenuDrawer from './MenuDrawer.jsx';
 import TabBar from './TabBar.jsx';
+import { useSettings } from '../../../shared/hooks/useSettings.js';
 
 export default function Layout() {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { appointmentsOnly } = useSettings();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -24,8 +26,8 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <TabBar />
-      <CartDrawer hidden={/^\/order/.test(pathname)} />
+      {!appointmentsOnly && <TabBar />}
+      {!appointmentsOnly && <CartDrawer hidden={/^\/order/.test(pathname)} />}
       <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
     </>
   );

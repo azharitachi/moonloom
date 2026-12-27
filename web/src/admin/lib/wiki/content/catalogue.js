@@ -377,7 +377,7 @@ export const catalogue = [
             [
               'Remove it for good',
               '**Delete** on the product page',
-              'Gone from the shop. Past orders keep their details.',
+              'A product that was never ordered is deleted. One that has orders or bookings is **archived** instead: gone from the shop and the lists, kept with your order history. Find it under the **Archived** filter; switch **Show in store** on and save to bring it back.',
             ],
           ],
         },

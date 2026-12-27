@@ -57,7 +57,7 @@ const priceRows = async (db) => {
     db.all(
       `SELECT p.id, p.name, p.price, p.compare_at_price, p.cost_price, p.is_active, c.name AS category,
          (SELECT 1 FROM product_launch l WHERE l.product_id = p.id AND l.price_tba = 1) AS tba
-       FROM products p LEFT JOIN categories c ON c.id = p.category_id ORDER BY lower(p.name), p.id`,
+       FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.archived_at IS NULL ORDER BY lower(p.name), p.id`,
     ),
     db.all(
       'SELECT id, product_id, size, color, price, cost_price FROM product_variants ORDER BY color, size',
@@ -174,8 +174,8 @@ app.put('/:id', async (context) => {
 });
 
 app.delete('/:id', async (context) => {
-  await products.remove(context.get('db'), context.req.param('id'));
-  return context.json({ ok: true });
+  const result = await products.remove(context.get('db'), context.req.param('id'));
+  return context.json({ ok: true, archived: result === 'archived' });
 });
 
 export default app;
