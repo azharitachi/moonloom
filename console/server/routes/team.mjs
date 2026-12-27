@@ -87,6 +87,14 @@ export async function teamRoutes({ method, path, body, query, m: match }) {
         .map((item) => ({
           ...item,
           signed: item.role === 'manager' ? signed.has(item.email) : null,
+          loginEmailed:
+            item.role === 'manager' && signed.has(item.email)
+              ? Boolean(esign.lastSigned('agreement', item.email)?.loginEmailedAt)
+              : null,
+          loginProblem:
+            item.role === 'manager' && signed.has(item.email)
+              ? esign.lastSigned('agreement', item.email)?.loginProblem || ''
+              : '',
           canRemove:
             item.role !== 'owner' &&
             item.email !== me.email &&
@@ -105,12 +113,14 @@ export async function teamRoutes({ method, path, body, query, m: match }) {
       throw new Denied('You do not have access to this.');
     const added = await td.addManager(body.email, '', role).catch(rethrowAdmin);
     if (role !== 'manager') return added;
-    // a new sales partner gets the agreement by email straight away; if that cannot be done the admin is told why
+    // A sales partner never gets a password from us to pass on: the agreement is emailed now, and their sign-in details are
+    // emailed to them when they sign it.
+    const { password: _unused, ...partner } = added;
     try {
       await esign.send({ kind: 'agreement', email: added.email, by: me.email, origin: me.origin });
-      return { ...added, agreementEmailed: true };
+      return { ...partner, agreementEmailed: true };
     } catch (error) {
-      return { ...added, agreementEmailed: false, agreementEmailProblem: error.message };
+      return { ...partner, agreementEmailed: false, agreementEmailProblem: error.message };
     }
   }
   if (method === 'POST' && path === '/api/team/password') {

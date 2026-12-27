@@ -28,6 +28,8 @@ import {
   readRx,
   readRestaurant,
   writeRestaurant,
+  readAppointments,
+  writeAppointments,
   writeRx,
   readSlots,
   writeSlots,
@@ -651,5 +653,31 @@ export async function history(rec) {
     );
   } finally {
     await db.close();
+  }
+}
+
+// ---- appointments: services booked at a time with a person. Nothing is lost when it is turned off: the people, hours and bookings stay. ----
+export async function changeAppointments(rec, options = {}, log = noop) {
+  const { conn, db } = await openForChange(rec);
+  const currentQueueWrites = queueWrites(db);
+  try {
+    const before = await readAppointments(db);
+    const enabled =
+      options.enabled === undefined
+        ? before.enabled
+        : !!options.enabled && options.enabled !== 'false' && options.enabled !== 'off';
+    await writeAppointments(currentQueueWrites, { enabled });
+    await currentQueueWrites.exec(
+      `INSERT INTO subscription_log (id, at, action, expires_at, note) VALUES (${lit(randomBytes(8).toString('hex'))}, ${lit(new Date().toISOString())}, 'appointments', NULL, ${lit(`appointments ${enabled ? 'on' : 'off'}`)});`,
+    );
+    await currentQueueWrites.flush();
+    log(
+      enabled
+        ? 'Appointments are on. The store adds its people, hours and services under Admin → Team and services, and customers book at /book.'
+        : 'Appointments are off. Customers can no longer book; the people, hours and existing bookings are kept.',
+    );
+    return { before, after: { enabled } };
+  } finally {
+    await conn.close();
   }
 }

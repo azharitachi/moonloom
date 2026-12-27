@@ -269,6 +269,33 @@ function RestaurantPanel({ med, cur, close }) {
 export const restaurantFlow = (med, cur) =>
   openSettings(med, (close) => <RestaurantPanel med={med} cur={cur} close={close} />);
 
+// ---- appointments -------------------------------------------------------------------------------------------------------------
+function AppointmentsPanel({ med, cur, close }) {
+  const [enabled, setEnabled] = useState(!!cur);
+  return (
+    <SavePanel
+      title={`${med.name}: appointments`}
+      close={close}
+      intro="Lets customers book a service at a time with a person (a stylist, a technician, a doctor). The store gets Calendar and Team and services pages, shoppers get a booking page, and bookings are ordinary orders, so payments, emails and reports work as they do now. Turning it off stops new bookings; the people, hours and existing bookings are kept."
+      run={() => doJob('POST', `/api/customers/${med.slug}/appointments`, { enabled })}
+      doneText="Appointments saved"
+    >
+      <label className="opt">
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(event) => setEnabled(event.target.checked)}
+        />
+        <span>
+          <b>This store takes appointments</b>
+        </span>
+      </label>
+    </SavePanel>
+  );
+}
+export const appointmentsFlow = (med, cur) =>
+  openSettings(med, (close) => <AppointmentsPanel med={med} cur={cur} close={close} />);
+
 // ---- time slots ---------------------------------------------------------------------------------------------------------------
 function SlotsPanel({ med, cur, close }) {
   const [enabled, setEnabled] = useState(!!cur);

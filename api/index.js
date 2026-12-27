@@ -17,6 +17,7 @@ import pharmacistRoutes from './admin/routes/apps/pharmacist.js';
 import publicRoutes from './storefront/routes/index.js';
 import { createDb } from './shared/db/index.js';
 import { configureLogging } from './shared/lib/log.js';
+import { releaseUnpaid, sendDue } from './shared/services/appointments/reminders.js';
 import { flushDue } from './shared/services/taxReporting/index.js';
 import { refreshAfterChange, refreshIfDue } from './storefront/services/catalog/indexBuild.js';
 import { onShopChange } from './shared/lib/changeHooks.js';
@@ -61,6 +62,14 @@ app.onError(errorHandler);
 async function scheduled(_event, env, ctx) {
   configureLogging(env);
   ctx.waitUntil(flushDue(createDb(env), env, 20));
+  // Appointments: reminders before the visit, and the time of an unpaid online booking is given back
+  ctx.waitUntil(
+    (async () => {
+      const db = createDb(env);
+      await releaseUnpaid(db);
+      await sendDue(db, env, ctx);
+    })().catch((error) => console.error('appointments job failed', error.message)),
+  );
   // Large-shop mode: keep the product index fresh (changes, sales that moved stock, promotions that started or ended).
   if (String(env.CATALOG_MODE || '').toLowerCase() === 'indexed')
     ctx.waitUntil(refreshIfDue(createDb(env)).catch(() => {}));

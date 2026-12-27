@@ -18,15 +18,16 @@ function AddPanel({ role, close }) {
     try {
       const data = await api('POST', '/api/team/add', { email, role });
       close();
-      await showSecret(
-        role === 'admin' ? 'Admin added' : 'Sales partner added',
-        'Give them this password over a private channel. It is shown only once. They are asked to choose their own password the first time they sign in.',
-        `Email:     ${data.email}\nPassword:  ${data.password}`,
-      );
-      if (role === 'manager')
+      if (role === 'admin')
+        await showSecret(
+          'Admin added',
+          'Give them this password over a private channel. It is shown only once. They are asked to choose their own password the first time they sign in.',
+          `Email:     ${data.email}\nPassword:  ${data.password}`,
+        );
+      else
         toast(
           data.agreementEmailed
-            ? `The agreement was emailed to ${data.email} to sign.`
+            ? `The agreement was emailed to ${data.email}. Their sign-in details are emailed when they sign it.`
             : `The agreement was NOT emailed: ${data.agreementEmailProblem}`,
         );
       refresh();
@@ -42,7 +43,7 @@ function AddPanel({ role, close }) {
       <div className="notice">
         {role === 'admin'
           ? 'They sign in with this email and a password you give them, plus a code sent to their email. They can then do everything in the Console and approve what sales partners ask for.'
-          : 'They sign in with this email and a password you give them, plus a code sent to their email. On first sign-in they must read and accept the sales partner agreement.'}
+          : 'They sign in with the email and password we send them, plus a code sent to their email. We email them the sales partner agreement. When they sign it, their sign-in details are emailed to them: you do not need to send a password.'}
       </div>
       <Field label="Email">
         <input
@@ -213,6 +214,15 @@ export default function People() {
                       {row.signed ? 'Signed' : 'Not signed yet'}
                     </span>
                   )}
+                  {!admins && row.signed ? (
+                    <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+                      {row.loginEmailed
+                        ? 'Sign-in details emailed'
+                        : row.loginProblem
+                          ? `Sign-in details NOT emailed: ${row.loginProblem} Use New password.`
+                          : ''}
+                    </div>
+                  ) : null}
                 </td>
                 <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                   {row.role === 'manager' ? (

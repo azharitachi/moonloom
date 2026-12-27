@@ -297,7 +297,7 @@ sqlite.exec("INSERT INTO order_whatsapp VALUES ('o1', 1)");
 {
   const view = await wa.overview({ ...context, get: context.get, env });
   assert.equal(view.credits.balance, await credits.balance(db));
-  assert.ok(view.messages.length && view.templates.length === 4 && view.connected);
+  assert.ok(view.messages.length && view.templates.length === 6 && view.connected);
   ok('the admin overview has the balance, messages and templates');
 }
 // ---- the Console's side: switching on, topping up and reading the month (the SQL it runs on a store's database) ------------------

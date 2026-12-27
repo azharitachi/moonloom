@@ -153,6 +153,14 @@ export async function storeRoutes({ method, path, body, query, m: match }) {
           return changeRestaurant;
         }),
       };
+    if (method === 'POST' && act === 'appointments')
+      return {
+        job: startJob(`Appointments of ${rec.name}`, async (log) => {
+          const changeAppointments = await ops.changeAppointments(rec, body, log);
+          forget(rec.slug);
+          return changeAppointments;
+        }),
+      };
     if (method === 'POST' && act === 'rx')
       return {
         job: startJob(`Prescriptions of ${rec.name}`, async (log) => {

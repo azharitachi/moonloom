@@ -16,6 +16,7 @@ export {
   changeWarehouses,
   changeRx,
   changeRestaurant,
+  changeAppointments,
   openAsAdmin,
   changeSlots,
   changeWhatsapp,

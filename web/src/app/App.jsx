@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useSettings } from '../shared/hooks/useSettings.js';
 import { useAuth } from '../shared/context/AuthContext.jsx';
 import MaintenancePage from './MaintenancePage.jsx';
 import BusyPage from './BusyPage.jsx';
@@ -44,7 +45,12 @@ import AdminSlots from '../admin/pages/AdminSlots.jsx';
 import AdminWhatsapp from '../admin/pages/AdminWhatsapp.jsx';
 import ImpersonationBar from '../shared/components/staff/ImpersonationBar.jsx';
 import AdminImpersonate from '../admin/pages/AdminImpersonate.jsx';
+import BookPage from '../storefront/pages/BookPage.jsx';
+import AppointmentPage from '../storefront/pages/AppointmentPage.jsx';
+import MyAppointmentsPage from '../storefront/pages/MyAppointmentsPage.jsx';
 import AdminMenu from '../admin/pages/AdminMenu.jsx';
+import AdminAppointments from '../admin/pages/AdminAppointments.jsx';
+import AdminProviders from '../admin/pages/AdminProviders.jsx';
 import AdminMarketing from '../admin/pages/AdminMarketing.jsx';
 import AdminBranches from '../admin/pages/AdminBranches.jsx';
 import AdminWarehouses from '../admin/pages/AdminWarehouses.jsx';
@@ -78,6 +84,7 @@ export default function App() {
   const [busy, setBusy] = useState(null);
   const { pathname, search } = useLocation();
   const { user } = useAuth();
+  const { appointmentsOnly } = useSettings();
   useEffect(() => {
     const on = (event) => setBusy({ retryAfter: event.detail?.retryAfter || 0 });
     window.addEventListener('moonloom:busy', on);
@@ -95,6 +102,8 @@ export default function App() {
     return <Navigate to="/pharmacist" replace />; // a pharmacist sees the prescription desk and nothing else
   if (maintenance && !pathname.startsWith('/admin')) return <MaintenancePage />;
   if (busy && !pathname.startsWith('/admin')) return <BusyPage retryAfter={busy.retryAfter} />;
+  if (appointmentsOnly && /^\/(shop|deals|search|cart|checkout)?\/?$/.test(pathname))
+    return <Navigate to="/book" replace />; // a store that only takes bookings opens on booking: there is no catalogue or cart
   return (
     <>
       <TopProgress />
@@ -112,6 +121,9 @@ export default function App() {
           <Route path="cart" element={<CartRedirect />} />
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="order/:number" element={<OrderSuccessPage />} />
+          <Route path="book" element={<BookPage />} />
+          <Route path="appointment/:number" element={<AppointmentPage />} />
+          <Route path="appointments" element={<MyAppointmentsPage />} />
           <Route path="track" element={<TrackOrderPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
@@ -161,6 +173,8 @@ export default function App() {
           <Route path="slots" element={<AdminSlots />} />
           <Route path="whatsapp" element={<AdminWhatsapp />} />
           <Route path="menu" element={<AdminMenu />} />
+          <Route path="appointments" element={<AdminAppointments />} />
+          <Route path="providers" element={<AdminProviders />} />
           <Route path="marketing" element={<AdminMarketing />} />
           <Route path="prescriptions" element={<AdminRx />} />
           <Route path="inbox" element={<AdminInbox />} />

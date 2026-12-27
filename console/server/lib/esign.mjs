@@ -167,6 +167,35 @@ const mailBody = (item, link, expires) => {
   return { text, html };
 };
 
+// The sign-in details of a new sales partner, emailed when they sign the agreement. The new password is stored only if the email went.
+const loginMail = (base, email, password) => {
+  const intro = 'Thank you for signing. Your sign-in details for the eStore Operations Console:';
+  const lines = [
+    base ? `Address:   ${base}` : '',
+    `Email:     ${email}`,
+    `Password:  ${password}`,
+  ].filter(Boolean);
+  const note =
+    'Each time you sign in we also email you a code. You choose your own password the first time you sign in. If you had another password before, this one replaces it. If you were not expecting this message, reply to tell us.';
+  const text = [intro, '', ...lines, '', note].join('\n');
+  const html = `<div style="font:15px/1.55 Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#20244A">
+<p><b>${escape(intro)}</b></p>
+<pre style="font:15px/1.6 Consolas,Menlo,monospace;background:#f4f5fb;border-radius:8px;padding:14px 16px;white-space:pre-wrap">${escape(lines.join('\n'))}</pre>
+<p style="color:#6b6f8e;font-size:13px">${escape(note)}</p></div>`;
+  return { subject: 'Your sign-in to the eStore Operations Console', text, html };
+};
+async function sendLogin({ email, base }) {
+  try {
+    const address = String(base || process.env.CONSOLE_PUBLIC_URL || '').replace(/\/+$/, '');
+    await td.issueLogin(email, (password) =>
+      bill.sendMail({ to: email, ...loginMail(address, email, password) }),
+    );
+    return { loginEmailedAt: new Date().toISOString() };
+  } catch (error) {
+    return { loginProblem: String(error?.message || 'The email could not be sent.') };
+  }
+}
+
 // Emails one person the document and their link. An older unused link for the same document stops working.
 // The same person cannot be emailed the same document again until RESEND_HOURS have passed, so nobody can be spammed.
 const sending = new Set(); // "kind|email|slug" being emailed right now, so a double click cannot slip past the 6 hour rule
@@ -214,6 +243,7 @@ async function sendOnce({ kind, email, slug = '', by = '', origin = '', now = ne
     docHash: item.hash,
     stamp: item.stamp,
     tokenHash: fingerprint(token),
+    base,
     status: 'pending',
     sentAt: now.toISOString(),
     sentBy: by,
@@ -231,6 +261,18 @@ export const lastSent = (kind, email, slug = '') =>
         record.slug === slug,
     )
     .sort((left, right) => right.sentAt.localeCompare(left.sentAt))[0] || null;
+
+// The record of the latest signed copy of a document for this person.
+export const lastSigned = (kind, email, slug = '') =>
+  records()
+    .filter(
+      (record) =>
+        record.kind === kind &&
+        record.status === 'signed' &&
+        record.email === String(email).toLowerCase() &&
+        record.slug === slug,
+    )
+    .sort((left, right) => right.signedAt.localeCompare(left.signedAt))[0] || null;
 
 // The earliest time this person may be emailed this document again ('' if never emailed, or if the text changed since).
 export const nextSendAt = (kind, email, slug = '', stamp = '') => {
@@ -367,6 +409,9 @@ export async function complete(token, { name, ip = '', agent = '' }, now = new D
     .trim()
     .replace(/\s+/g, ' ');
   if (typed.length < 3) throw new UserError('Type your full name to sign.');
+  // a sales partner's first signature is what opens the door: their sign-in details are emailed then (never again on a re-sign)
+  const firstSignature =
+    record.kind === 'agreement' && !td.consents().some((consent) => consent.email === record.email);
   item.sign({ name: typed, ip, agent });
   for (const listener of signedListeners)
     try {
@@ -375,8 +420,10 @@ export async function complete(token, { name, ip = '', agent = '' }, now = new D
       console.error('after signing:', error); // the signature stands; whatever follows it can be started again
     }
   const at = now.toISOString();
+  const login = firstSignature ? await sendLogin(record) : {};
   const signed = put({
     ...record,
+    ...login,
     status: 'signed',
     signedAt: at,
     name: typed,

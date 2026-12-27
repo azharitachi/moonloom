@@ -1,0 +1,357 @@
+/* Appointments (admin): the day by person, the list of bookings, panels */
+.apx-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.apx-bar .apx-day {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.apx-bar h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.apx-grow {
+  flex: 1 1 auto;
+}
+.apx-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.apx-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.apx-lane {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.apx-lane-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--wash);
+}
+.apx-face {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  object-fit: cover;
+}
+.apx-lane-head strong {
+  display: block;
+}
+.apx-lane-head small {
+  color: var(--muted);
+}
+.apx-rows {
+  display: flex;
+  flex-direction: column;
+}
+.apx-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+}
+.apx-row:last-child {
+  border-bottom: 0;
+}
+.apx-time {
+  flex: none;
+  width: 74px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+.apx-time small {
+  display: block;
+  color: var(--muted);
+}
+.apx-body {
+  flex: 1;
+  min-width: 0;
+}
+.apx-body strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.apx-body span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+button.apx-row {
+  cursor: pointer;
+}
+button.apx-row:hover {
+  background: var(--wash);
+}
+.apx-visit {
+  border-left: 4px solid var(--info);
+}
+.apx-visit.is-completed {
+  border-left-color: var(--ok);
+}
+.apx-visit.is-no_show {
+  border-left-color: var(--danger);
+}
+.apx-visit.is-cancelled {
+  border-left-color: var(--line-2);
+  opacity: 0.7;
+}
+.apx-visit.is-cancelled strong {
+  text-decoration: line-through;
+}
+.apx-free {
+  color: var(--ok);
+  border-left: 4px dashed var(--ok-soft);
+}
+.apx-free .apx-body span {
+  color: var(--ok);
+}
+.apx-off {
+  color: var(--muted);
+  border-left: 4px solid var(--line);
+  background: var(--track);
+}
+.apx-empty {
+  padding: 16px 14px;
+  color: var(--muted);
+}
+.apx-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.apx-table th,
+.apx-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.apx-table th {
+  background: var(--wash);
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.apx-table tr.apx-click {
+  cursor: pointer;
+}
+.apx-table tr.apx-click:hover td {
+  background: var(--wash);
+}
+@media (max-width: 720px) {
+  .apx-table thead {
+    display: none;
+  }
+  .apx-table,
+  .apx-table tbody,
+  .apx-table tr,
+  .apx-table td {
+    display: block;
+  }
+  .apx-table tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .apx-table td {
+    border: 0;
+    padding: 2px 12px;
+  }
+}
+.apx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.apx-filters .field {
+  flex: 0 1 170px;
+}
+.apx-filters .apx-search {
+  flex: 1 1 220px;
+}
+.apx-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.apx-sum {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+.apx-sum h3 {
+  margin: 0 0 2px;
+  font-size: 1.05rem;
+}
+.apx-sum p {
+  margin: 0;
+  color: var(--muted);
+}
+.apx-kv {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+.apx-kv dt {
+  color: var(--muted);
+}
+.apx-kv dd {
+  margin: 0;
+  font-weight: 600;
+}
+.apx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.apx-hist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.apx-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.apx-chip {
+  padding: 8px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--chip-r);
+  background: var(--surface);
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.apx-chip[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.apx-daystrip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.apx-daystrip .apx-chip {
+  min-width: 64px;
+  text-align: center;
+  line-height: 1.25;
+}
+.apx-daystrip .apx-chip[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.apx-hours {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.apx-hours-day {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.apx-hours-day:last-child {
+  border-bottom: 0;
+}
+.apx-hours-day .apx-shifts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.apx-shift {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.apx-shift input[type='time'] {
+  width: 130px;
+}
+.apx-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.apx-person {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.apx-person.is-off {
+  opacity: 0.65;
+}
+.apx-person-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.apx-svc-row {
+  display: grid;
+  grid-template-columns: 1fr 120px 110px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.apx-svc-row:last-child {
+  border-bottom: 0;
+}
+@media (max-width: 720px) {
+  .apx-svc-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .apx-svc-row > :first-child {
+    grid-column: 1 / -1;
+  }
+  .apx-hours-day {
+    grid-template-columns: 1fr;
+  }
+}

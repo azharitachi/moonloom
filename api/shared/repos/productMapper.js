@@ -23,6 +23,7 @@ export function mapProduct(row, { cost = false } = {}) {
     images,
     rx_required: !!rxFlag,
     is_active: !!row.is_active,
+    archived_at: row.archived_at || null,
     is_featured: !!row.is_featured,
     launch:
       flag == null

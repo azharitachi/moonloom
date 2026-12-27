@@ -1,5 +1,4 @@
 // A store's own web address and the human-verification widget (Turnstile).
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from '../subscription-core.mjs';
 import { loadSettings, updateCustomer } from '../customers.mjs';
@@ -15,6 +14,7 @@ import { loadEnv } from '../envvars.mjs';
 import { configFile, fail, noop } from './shared.mjs';
 import { changeEnv } from './settings.mjs';
 import { deploy } from './publish.mjs';
+import { readTextIfExists, writeTextAtomic } from '../files.mjs';
 
 // ---- own web address + human verification (Turnstile) ----------------------------------------------------------------
 // Needs: a live store, the domain + Cloudflare access token saved in Setup (the console's settings).
@@ -51,8 +51,9 @@ export async function setupAddress(rec, log = noop, opts = {}) {
   updateCustomer(rec.slug, { turnstileSitekey: widget.sitekey }); // kept at once, so trying again reuses the widget
 
   const cfg = join(root, rec.config || configFile(rec.slug));
-  if (!existsSync(cfg)) fail(`The settings file ${rec.config || configFile(rec.slug)} is missing.`);
-  writeFileSync(cfg, withRoute(readFileSync(cfg, 'utf8'), host));
+  const cfgText = readTextIfExists(cfg);
+  if (cfgText === null) fail(`The settings file ${rec.config || configFile(rec.slug)} is missing.`);
+  writeTextAtomic(cfg, withRoute(cfgText, host));
   log(`${host} will be attached to the shop when it is published.`);
 
   const changes = [{ name: 'PUBLIC_URL', value: `https://${host}`, secret: false }];

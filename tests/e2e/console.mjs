@@ -891,6 +891,92 @@ await run('console-screens', async () => {
     await page.evaluate(() => (location.hash = '#/'));
     await page.reload();
   });
+  await step(page, "a store's Subscription tab turns Appointments on and off", async () => {
+    const posted = [];
+    let enabled = false;
+    await page.route('**/api/customers', (route) =>
+      route.fulfill({
+        json: {
+          version: '9.9.9',
+          customers: [
+            {
+              slug: 'salon-demo',
+              name: 'Salon Demo',
+              adminEmail: 'a@b.co',
+              live: true,
+              url: 'https://demo.example',
+            },
+          ],
+        },
+      }),
+    );
+    await page.route('**/api/customers/salon-demo', (route) =>
+      route.fulfill({
+        json: {
+          status: {
+            ok: true,
+            managed: true,
+            active: true,
+            daysLeft: 200,
+            startedAt: new Date().toISOString(),
+            expiresAt: new Date(Date.now() + 200 * 864e5).toISOString(),
+            usage: {},
+            appointments: { enabled },
+          },
+          support: {},
+        },
+      }),
+    );
+    await page.route('**/api/customers/salon-demo/appointments', (route) => {
+      posted.push(route.request().postDataJSON());
+      enabled = !!route.request().postDataJSON().enabled;
+      route.fulfill({ json: { job: 'appt-job' } });
+    });
+    await page.route('**/api/jobs/appt-job*', (route) =>
+      route.fulfill({
+        json: {
+          status: 'done',
+          title: 'Appointments of Salon Demo',
+          lines: ['Appointments are on.'],
+          next: 1,
+          result: {},
+        },
+      }),
+    );
+    await page.evaluate(() => (location.hash = '#/'));
+    await page.reload();
+    await page.getByText('Salon Demo').first().waitFor({ timeout: 40000 });
+    await page.evaluate(() => (location.hash = '#/store/salon-demo/subscription'));
+    const row = page.locator('.frow', { hasText: 'Appointments' });
+    await row.waitFor({ timeout: 40000 });
+    ok(/Off\./.test(await row.innerText()), `it starts off: ${await row.innerText()}`);
+    await row.getByRole('button', { name: 'Turn on appointments' }).click();
+    await page.getByLabel('This store takes appointments').waitFor();
+    ok(
+      !(await page.getByLabel('This store takes appointments').isChecked()),
+      'the box starts unticked',
+    );
+    await page.getByLabel('This store takes appointments').check();
+    await page.waitForTimeout(500); // the panel slides in
+    if (process.env.E2E_SHOTS)
+      await page.screenshot({ path: `${process.env.E2E_SHOTS}/console-appointments.png` });
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Appointments saved'));
+    eq(JSON.stringify(posted[0]), JSON.stringify({ enabled: true }), 'the switch is sent');
+    // and off again
+    await row.getByRole('button', { name: 'Change appointments' }).waitFor({ timeout: 20000 });
+    await row.getByRole('button', { name: 'Change appointments' }).click();
+    await page.getByLabel('This store takes appointments').uncheck();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Appointments saved'));
+    eq(JSON.stringify(posted[1]), JSON.stringify({ enabled: false }), 'and switched off');
+    await page.unroute('**/api/customers');
+    await page.unroute('**/api/customers/salon-demo');
+    await page.unroute('**/api/customers/salon-demo/appointments');
+    await page.unroute('**/api/jobs/appt-job*');
+    await page.evaluate(() => (location.hash = '#/'));
+    await page.reload();
+  });
   await step(page, 'the sidebar lists the owner screens', async () => {
     await page.waitForSelector('#nav >> text=Sign-ups');
     const side = await sidebar(page);
@@ -976,6 +1062,16 @@ await run('console-agreement', async () => {
     await signFromEmail(mail, 'Nadia Khan');
     await page.getByTestId('consent-check').click();
     await page.waitForSelector('text=Overview', { timeout: 10000 });
+  });
+  await step(page, 'signing emails the partner their sign-in details', async () => {
+    const login = await waitMail(
+      'n@x.com',
+      /Your sign-in to the eStore Operations Console/,
+      before,
+    );
+    ok(/Password:\s+\S{10,}/.test(login.text), 'no password in the sign-in email');
+    ok(/Email:\s+n@x\.com/.test(login.text), 'no email address in the sign-in email');
+    ok(!/owner/i.test(login.text), 'the sign-in email mentions the owner role');
   });
   await context.close();
 });

@@ -119,6 +119,8 @@ try {
   });
   const third = tokenOf(sent.at(-1));
   const beforeSigning = sent.length;
+  const rawDb = await import('../../scripts/lib/db.mjs');
+  const hashBefore = rawDb.get('team', 'p@x.com').hash;
   const done = await esign.complete(third, {
     name: 'Pat Partner',
     ip: '203.0.113.9',
@@ -138,9 +140,39 @@ try {
       .slice(beforeSigning)
       .map((item) => item.to)
       .sort(),
-    ['billing@acme.test', 'p@x.com'],
+    ['billing@acme.test', 'p@x.com', 'p@x.com'],
   );
   ok('signing records name, address, browser and "by email"; the signed copy goes to both');
+
+  // the partner's sign-in details arrive when they sign, and the password in the email is the one that works
+  const loginMail = sent.slice(beforeSigning).find((item) => /sign-in/i.test(item.subject));
+  const password = /Password:\s+(\S+)/.exec(loginMail.text)?.[1] || '';
+  assert.equal(loginMail.to, 'p@x.com');
+  assert.match(loginMail.text, /Address:\s+https:\/\/console\.example\.com/);
+  assert.match(loginMail.text, /Email:\s+p@x\.com/);
+  const stored = rawDb.get('team', 'p@x.com').hash;
+  const [, iter, salt, digest] = stored.split('$');
+  const { pbkdf2Sync } = await import('node:crypto');
+  assert.notEqual(stored, hashBefore);
+  assert.equal(
+    pbkdf2Sync(password, Buffer.from(salt, 'hex'), Number(iter), 32, 'sha256').toString('hex'),
+    digest,
+  );
+  assert.ok(done.record.loginEmailedAt && !done.record.loginProblem);
+  assert.doesNotMatch(loginMail.text, /owner/i);
+  ok('signing the agreement emails the partner their sign-in details, and that password works');
+
+  // an email that fails must not change anyone's password (nobody would know the new one)
+  await td.addManager('lf@x.com');
+  const hashQ = rawDb.get('team', 'lf@x.com').hash;
+  await assert.rejects(
+    td.issueLogin('lf@x.com', async () => {
+      throw new Error('mail down');
+    }),
+    /mail down/,
+  );
+  assert.equal(rawDb.get('team', 'lf@x.com').hash, hashQ);
+  ok('a login email that fails leaves the password as it was');
 
   await assert.rejects(esign.complete(third, { name: 'Pat Partner' }), /already signed/);
   ok('a link cannot be used twice');

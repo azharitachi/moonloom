@@ -11,6 +11,7 @@ import { getRxMode } from '../../shared/services/rx/index.js';
 import { getInboxMode } from '../../shared/services/inbox/index.js';
 import * as tax from '../../shared/services/tax/index.js';
 import * as loyalty from '../../shared/services/loyalty/index.js';
+import * as appointmentsConfig from '../../shared/services/appointments/config.js';
 import * as restaurant from '../../shared/services/restaurant/index.js';
 import * as slots from '../../shared/services/slots/index.js';
 import * as whatsapp from '../../shared/services/whatsapp/index.js';
@@ -86,6 +87,11 @@ async function build(context, db, want, staff) {
       slots.getConfig(db).then((item) => {
         out.slots = item.enabled; // true = the store has time slots switched on (the admin shows its Time slots page)
         out.slotsLive = slots.isLive(item); // true = the checkout asks for a delivery or pickup time
+      }),
+      appointmentsConfig.getConfig(db).then((item) => {
+        out.appointments = item.enabled; // true = services are booked at a time with a person
+        out.appointmentsWord = item.providerWord;
+        out.appointmentsOnly = item.enabled && item.servicesOnly; // true = the shop shows only bookings
       }),
       restaurant.getConfig(db).then((item) => {
         out.restaurant = item.enabled; // true = a menu instead of stock: items are available or not

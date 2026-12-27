@@ -73,14 +73,14 @@ export default function AdminProductEdit() {
     if (
       !(await confirm({
         title: 'Delete this product?',
-        text: 'It disappears from the store for good. Past orders keep their details. To only hide it, switch off “Show in store” instead.',
+        text: 'A product that was never ordered is deleted for good. One that has orders (or bookings) is archived instead: hidden from the store and the lists, and kept with your order history. To only hide it for now, switch off “Show in store”.',
         confirmLabel: 'Delete product',
         danger: true,
       }))
     )
       return;
-    await adminApi.products.remove(id);
-    toast('Product deleted');
+    const done = await adminApi.products.remove(id);
+    toast(done.archived ? 'Product archived: it has orders, so it was kept' : 'Product deleted');
     navigate('/admin/products');
   };
 
@@ -111,12 +111,14 @@ export default function AdminProductEdit() {
       <PageHeader
         title={id ? currentProduct.name || 'Edit product' : 'New product'}
         subtitle={
-          id
-            ? 'Change anything, then save. Changes go live in the store straight away.'
-            : 'Fill in the basics, add photos and stock, then create it. You can hide it as a draft until you are ready.'
+          currentProduct?.archived_at
+            ? 'Archived: hidden from the store and the lists, and kept with its order history. Switch on “Show in store” and save to bring it back.'
+            : id
+              ? 'Change anything, then save. Changes go live in the store straight away.'
+              : 'Fill in the basics, add photos and stock, then create it. You can hide it as a draft until you are ready.'
         }
       >
-        {id && can('products.delete') && (
+        {id && !currentProduct?.archived_at && can('products.delete') && (
           <Button variant="danger" size="sm" onClick={remove}>
             <Icon name="trash" /> Delete
           </Button>

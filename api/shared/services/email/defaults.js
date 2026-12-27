@@ -21,6 +21,12 @@ export const PLACEHOLDERS = [
   'seller_note',
   'product_name',
   'product_price',
+  'service_name',
+  'provider_name',
+  'appointment_date',
+  'appointment_time',
+  'place_note',
+  'cancel_note',
 ];
 
 // key -> label, when it is sent, default button link
@@ -115,6 +121,30 @@ export const TEMPLATE_META = {
     when: 'Status changes to Cancelled',
     link: '/shop',
     order: true,
+  },
+  appointment_booked: {
+    label: 'Appointment booked',
+    when: 'A customer books an appointment, or you book one for them',
+    link: '/appointments',
+    order: false,
+  },
+  appointment_rescheduled: {
+    label: 'Appointment moved',
+    when: 'An appointment is moved to another time (by the customer or by you)',
+    link: '/appointments',
+    order: false,
+  },
+  appointment_cancelled: {
+    label: 'Appointment cancelled',
+    when: 'An appointment is cancelled (by the customer or by you)',
+    link: '/appointments',
+    order: false,
+  },
+  appointment_reminder: {
+    label: 'Appointment reminder',
+    when: 'Shortly before an appointment, if you turned reminders on (Admin → Appointments → Settings)',
+    link: '/appointments',
+    order: false,
   },
 };
 export const TEMPLATE_KEYS = Object.keys(TEMPLATE_META);
@@ -261,6 +291,34 @@ export const DEFAULT_EMAIL = {
       'Your order was cancelled',
       'Hi {{name}}, your order {{order_number}} has been cancelled. If you did not ask for this, please reply to this email or contact us.',
       'Continue shopping',
+    ),
+    appointment_booked: callback(
+      'appointment_booked',
+      'Your appointment on {{appointment_date}} is booked',
+      'You are booked in',
+      'Hi {{name}}, we have your appointment for {{service_name}} with {{provider_name}} on {{appointment_date}} at {{appointment_time}}. Your booking number is {{order_number}}.\n\n{{place_note}}',
+      'Manage my appointment',
+    ),
+    appointment_rescheduled: callback(
+      'appointment_rescheduled',
+      'Your appointment moved to {{appointment_date}}',
+      'Your appointment has a new time',
+      'Hi {{name}}, your appointment for {{service_name}} with {{provider_name}} is now on {{appointment_date}} at {{appointment_time}}. Booking number {{order_number}}.\n\n{{place_note}}',
+      'Manage my appointment',
+    ),
+    appointment_cancelled: callback(
+      'appointment_cancelled',
+      'Your appointment on {{appointment_date}} was cancelled',
+      'Your appointment was cancelled',
+      'Hi {{name}}, your appointment for {{service_name}} with {{provider_name}} on {{appointment_date}} at {{appointment_time}} has been cancelled.\n\n{{cancel_note}}\n\nYou are welcome to book another time whenever you like.',
+      'Book again',
+    ),
+    appointment_reminder: callback(
+      'appointment_reminder',
+      'Reminder: {{service_name}} on {{appointment_date}} at {{appointment_time}}',
+      'See you soon',
+      'Hi {{name}}, a reminder of your appointment for {{service_name}} with {{provider_name}} on {{appointment_date}} at {{appointment_time}}.\n\n{{place_note}}\n\nIf you cannot make it, please cancel or change the time so someone else can have it.',
+      'Manage my appointment',
     ),
   },
 };

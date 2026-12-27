@@ -16,6 +16,7 @@
   border-bottom: 1px solid var(--line);
 }
 .topbar-row {
+  container-type: inline-size; /* the cart can be docked beside the page: the header sizes its parts from its own width, not the window's */
   display: flex;
   align-items: center;
   gap: 4px;
@@ -349,7 +350,7 @@
   place-items: center;
 }
 .topbar-search {
-  width: clamp(240px, 26vw, 340px); /* wide enough for the store's own placeholder text */
+  width: clamp(190px, 26cqw, 340px); /* wide enough for the store's own placeholder text */
   margin-right: 8px;
   min-height: 42px;
   padding: 0 12px;

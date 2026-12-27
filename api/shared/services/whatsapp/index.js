@@ -5,6 +5,7 @@ import { getConfig as getSite } from '../siteConfig/index.js';
 import * as credits from './credits.js';
 import { clean, EVENTS, paramsFor, TEMPLATES } from './templates.js';
 import { moneyFn } from '../email/render.js';
+import { dayText, timeText } from '../appointments/time.js';
 
 const DEFAULT_EVENTS = Object.fromEntries(EVENTS.map((item) => [item.key, true]));
 const RANK = { sent: 1, delivered: 2, read: 3 };
@@ -174,6 +175,8 @@ export function queueWhatsApp(context, event, data) {
   if (!order?.phone) return;
   let template = '';
   if (event === 'order_placed') template = 'order_confirmed';
+  else if (event === 'appointment_booked') template = 'appointment_confirmed';
+  else if (event === 'appointment_reminder') template = 'appointment_reminder';
   else if (event === 'order_status' && order.status === 'shipped')
     template = order.fulfilment?.method === 'pickup' ? 'order_ready' : 'order_shipped';
   else if (event === 'order_status' && order.status === 'delivered') template = 'order_delivered';
@@ -196,6 +199,13 @@ export function queueWhatsApp(context, event, data) {
       params: paramsFor(template, order, {
         storeName: await storeName(db),
         money: await money(db),
+        appointment: data.appointment
+          ? {
+              service: data.appointment.service,
+              dayText: dayText(data.appointment.day),
+              timeText: timeText(data.appointment.start),
+            }
+          : null,
       }),
     });
   })().catch((error) => console.error('whatsapp failed', error.message));

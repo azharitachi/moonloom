@@ -52,7 +52,15 @@ app.delete('/:id', async (context) => {
   const db = context.get('db');
   const id = context.req.param('id');
   if ((await categories.countProducts(db, id)) > 0) {
-    throw conflict('Move or delete the products in this category first');
+    const kept = await db.first(
+      'SELECT COUNT(*) AS n FROM products WHERE category_id = ? AND archived_at IS NOT NULL',
+      [id],
+    );
+    throw conflict(
+      Number(kept?.n) > 0
+        ? 'This category still has products, some of them archived. Move them to another category first (Products → Archived for the archived ones).'
+        : 'Move or delete the products in this category first',
+    );
   }
   await categories.remove(db, id);
   return context.json({ ok: true });

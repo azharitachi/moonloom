@@ -5,15 +5,16 @@
 //   node scripts/lock-migrations.mjs --check   only check (used by node tests/unit/migrations.test.mjs)
 //
 // A migration that has been released must never change, because databases that already ran it will not run it again.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readTextIfExists, writeTextAtomic } from './lib/files.mjs';
 import { helpIfAsked } from './lib/help.mjs';
 import { MIGRATIONS_DIR, load } from './lib/migrations.mjs';
 
 helpIfAsked(import.meta.url);
 
 const lockPath = join(MIGRATIONS_DIR, 'checksums.json');
-const locked = existsSync(lockPath) ? JSON.parse(readFileSync(lockPath, 'utf8')) : {};
+const lockText = readTextIfExists(lockPath);
+const locked = lockText === null ? {} : JSON.parse(lockText);
 const files = load();
 const edited = files
   .filter((file) => locked[file.name] && locked[file.name] !== file.checksum)
@@ -38,6 +39,6 @@ if (check) {
   console.log(`All ${files.length} migration files match the lock.`);
 } else {
   for (const file of files) locked[file.name] = file.checksum;
-  writeFileSync(lockPath, `${JSON.stringify(locked, null, 2)}\n`);
+  writeTextAtomic(lockPath, `${JSON.stringify(locked, null, 2)}\n`);
   console.log(fresh.length ? `Locked: ${fresh.join(', ')}` : 'Nothing new to lock.');
 }
