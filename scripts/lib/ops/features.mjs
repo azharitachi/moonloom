@@ -463,29 +463,28 @@ export async function changeRestaurant(rec, options = {}, log = noop) {
 // ---- open the store's admin as its admin: a one-time code (valid two minutes) the store swaps for a login ----
 // The code itself is never stored, only its hash. The browser gets it in the address "#" part, which is never sent to a server.
 export async function openAsAdmin(rec, by = 'support') {
-  const { conn, db } = await openForChange(rec);
+  const conn = await connect(customerTarget(rec));
   try {
-    await db.exec(
-      `CREATE TABLE IF NOT EXISTS impersonation_codes (code_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, by_label TEXT NOT NULL, expires_at TEXT NOT NULL, used_at TEXT);`,
-    );
-    const admins = await db.rows(
-      "SELECT id, email FROM users WHERE role = 'admin' ORDER BY created_at",
-    );
-    const admin =
-      admins.find(
-        (row) => String(row.email).toLowerCase() === String(rec.adminEmail || '').toLowerCase(),
-      ) || admins[0];
-    if (!admin) fail('This store has no admin login yet.');
-    const code = randomBytes(24).toString('hex');
-    const hash = createHash('sha256').update(code).digest('hex');
-    const label = `Support: ${String(by).slice(0, 60)}`;
-    await db.exec(
-      `INSERT INTO impersonation_codes (code_hash, user_id, by_label, expires_at) VALUES (${lit(hash)}, ${lit(admin.id)}, ${lit(label)}, ${lit(new Date(Date.now() + 120000).toISOString())});`,
-    );
-    return { code, by: label };
+    return await openAsAdminOn(conn, rec, by);
   } finally {
     await conn.close();
   }
+}
+export async function openAsAdminOn(conn, rec, by = 'support') {
+  // Starting wrangler takes seconds, so everything goes in ONE call: make sure the table is there, clear old codes, store the new
+  // code for the store's admin (the one named on the customer record when there are several), and read it back to be sure.
+  const code = randomBytes(24).toString('hex');
+  const hash = createHash('sha256').update(code).digest('hex');
+  const label = `Support: ${String(by).slice(0, 60)}`;
+  const now = new Date();
+  const answers = await conn.rowsMany([
+    `CREATE TABLE IF NOT EXISTS impersonation_codes (code_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, by_label TEXT NOT NULL, expires_at TEXT NOT NULL, used_at TEXT)`,
+    `DELETE FROM impersonation_codes WHERE expires_at < ${lit(new Date(now.getTime() - 86400000).toISOString())}`,
+    `INSERT INTO impersonation_codes (code_hash, user_id, by_label, expires_at) SELECT ${lit(hash)}, id, ${lit(label)}, ${lit(new Date(now.getTime() + 120000).toISOString())} FROM users WHERE role = 'admin' ORDER BY CASE WHEN lower(email) = ${lit(String(rec.adminEmail || '').toLowerCase())} THEN 0 ELSE 1 END, created_at LIMIT 1`,
+    `SELECT code_hash FROM impersonation_codes WHERE code_hash = ${lit(hash)}`,
+  ]);
+  if (!answers[3].length) fail('This store has no admin login yet.');
+  return { code, by: label };
 }
 
 // ---- time slots: the shopper picks a delivery or pickup time. Turning it off keeps the store's weekly setup and bookings. ----
@@ -647,12 +646,20 @@ export async function changeIntegrations(rec, options = {}, log = noop) {
 export async function history(rec) {
   const db = await connect(customerTarget(rec));
   try {
-    await readSubscription(db);
-    return await db.rows(
-      'SELECT at, action, expires_at, note FROM subscription_log ORDER BY at DESC',
-    );
+    return await historyOn(db);
   } finally {
     await db.close();
+  }
+}
+// one question, one wrangler start; a store that has no log table yet simply has no history
+export async function historyOn(db) {
+  try {
+    return await db.rows(
+      'SELECT at, action, expires_at, note FROM subscription_log ORDER BY at DESC LIMIT 500',
+    );
+  } catch (error) {
+    if (/no such table|does not exist/i.test(String(error.message))) return [];
+    throw error;
   }
 }
 

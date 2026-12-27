@@ -2,6 +2,11 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.30.2
+
+- Console: opening a store's admin and the subscription history are much faster. Each used to start the database tool three or four times, one after another; each now does it once. Opening the admin also no longer checks or updates the whole store first.
+- Opening the admin from the Console: the store's sign-in page no longer shows "link is not complete" or a failure while a slow store is still answering. It reads the one-time code once and waits, so a slow answer is no longer mistaken for a failure that "fixes itself on refresh".
+
 ## 1.30.1
 
 - Every deploy to `main` now also creates a GitHub release named after the version in `package.json` (tag `v1.30.1`), with that version's entry from this file as its notes, followed by GitHub's list of merged pull requests. A version that already has a release is skipped, so re-running a deploy is safe. A unit test fails if the version has no entry here.
