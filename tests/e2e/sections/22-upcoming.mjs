@@ -514,6 +514,46 @@ section('upcoming', async (page) => {
       await page.getByText(/We will email/).waitFor({ timeout: 8000 });
     },
   );
+  await step(
+    page,
+    'on a phone the All / Available now / Coming soon tabs fit one tidy row',
+    async () => {
+      const ctx = await page
+        .context()
+        .browser()
+        .newContext({
+          viewport: { width: 390, height: 844 },
+          isMobile: true,
+          hasTouch: true,
+        });
+      const phone = await ctx.newPage();
+      try {
+        await go(phone, '/shop');
+        const tabs = phone.locator('.avail-switch .segmented button');
+        await tabs.first().waitFor();
+        eq(await tabs.count(), 3, 'three tabs');
+        const box = await phone.locator('.avail-switch .segmented').boundingBox();
+        ok(box.width <= 390 && box.height <= 52, `one slim row (${box.width}x${box.height})`);
+        ok(
+          await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+          'the page does not scroll sideways',
+        );
+        await phone.getByRole('button', { name: 'Coming soon' }).click();
+        await phone.waitForURL(/availability=upcoming/);
+        eq(
+          await phone.getByRole('button', { name: 'Coming soon' }).getAttribute('aria-pressed'),
+          'true',
+          'the chosen tab is marked',
+        );
+        if (process.env.E2E_SHOTS)
+          await phone.screenshot({
+            path: `${process.env.E2E_SHOTS}/shop-availability-tabs-phone.png`,
+          });
+      } finally {
+        await ctx.close();
+      }
+    },
+  );
   await step(page, 'the admin form shows the coming soon settings and keeps them', async () => {
     await adminLogin(page);
     const xla = (

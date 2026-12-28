@@ -553,6 +553,39 @@ input[type='color'] {
   color: var(--primary);
 }
 
+.segmented.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line, #e8e0ea);
+}
+.segmented.tabs button {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  font-weight: 500;
+  color: var(--muted, #6b6372);
+  white-space: nowrap;
+}
+.segmented.tabs button[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+}
+@media (min-width: 700px) {
+  .segmented.tabs button {
+    flex: 0 0 auto;
+    padding: 0 18px;
+  }
+}
+
 .badge {
   display: inline-flex;
   align-items: center;

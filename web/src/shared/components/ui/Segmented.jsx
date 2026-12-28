@@ -1,5 +1,6 @@
 // Arrow keys move between the options (like radio buttons); Tab leaves the group.
-export default function Segmented({ options, value, onChange }) {
+// variant="tabs": a plain row of text tabs with an underline (for a view switch such as All / Available now / Coming soon).
+export default function Segmented({ options, value, onChange, variant = '' }) {
   const onKey = (event) => {
     const index = options.findIndex((option) => option.value === value);
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
@@ -10,7 +11,7 @@ export default function Segmented({ options, value, onChange }) {
     requestAnimationFrame(() => event.currentTarget.querySelector('[aria-pressed=true]')?.focus());
   };
   return (
-    <div className="segmented" role="group" onKeyDown={onKey}>
+    <div className={`segmented ${variant}`.trim()} role="group" onKeyDown={onKey}>
       {options.map((option) => (
         <button
           key={option.value}

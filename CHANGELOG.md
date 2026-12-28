@@ -2,6 +2,10 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.30.5
+
+- Shop on a phone: the All / Available now / Coming soon switch is now a slim row of tabs with an underline under the chosen one, instead of a tall grey box of three buttons. It takes less room, reads as a switch between views, and sits clearly apart from the filter bar below it.
+
 ## 1.30.4
 
 - Console: a store's overview no longer fails with "Container suddenly disconnected". It used to ask the database 15 to 20 questions one after another, each starting the database tool again, and a store on Postgres whose connection dropped could end the whole Console. It now asks everything in one call (an older store: about three), and a lost database connection only fails that one request.
