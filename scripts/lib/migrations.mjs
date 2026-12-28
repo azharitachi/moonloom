@@ -60,6 +60,8 @@ const TRACK = {
       `INSERT INTO schema_migrations (name, checksum, applied_at) VALUES ('${match.name}', '${match.checksum}', '${new Date().toISOString()}');`,
   },
 };
+// the question that lists what a database has already run (the Console asks it together with its other status questions)
+export const trackList = (kind) => TRACK[kind]?.list || '';
 const track = (db) => {
   const text = TRACK[db.kind];
   if (!text) throw new Error('This database connection does not say whether it is D1 or Postgres.');

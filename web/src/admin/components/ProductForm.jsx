@@ -59,7 +59,15 @@ const allowed = (can) =>
     .map(([, label]) => label)
     .join(', ') || 'nothing here';
 
-export default function ProductForm({ initial, defaults, categories, filters, onSave }) {
+export default function ProductForm({
+  initial,
+  defaults,
+  categories,
+  filters,
+  onCategoryCreated,
+  onFiltersChanged,
+  onSave,
+}) {
   const base = initial || { ...EMPTY, ...defaults };
   const start = useMemo(
     () =>
@@ -203,7 +211,13 @@ export default function ProductForm({ initial, defaults, categories, filters, on
           You can change {allowed(can)}. The rest is shown but greyed out.
         </Callout>
       )}
-      <ProductBasics form={form} set={set} categories={categories} lock={locks} />
+      <ProductBasics
+        form={form}
+        set={set}
+        categories={categories}
+        onCategoryCreated={onCategoryCreated}
+        lock={locks}
+      />
       <Lock locked={locks.details}>
         <FormSection
           title="Photos"
@@ -355,6 +369,7 @@ export default function ProductForm({ initial, defaults, categories, filters, on
             filters={filters}
             valueIds={form.value_ids}
             onChange={(value_ids) => set({ value_ids })}
+            onFiltersChanged={onFiltersChanged}
           />
         </FormSection>
 

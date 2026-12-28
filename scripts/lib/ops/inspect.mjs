@@ -54,7 +54,10 @@ export function summarise(row, tz = '+05:00') {
 // How far this store's database is: the last update it has, and how many are waiting (null if it cannot be read).
 async function schemaOf(db) {
   try {
-    const currentStatus = await migrations.status(db);
+    // the list of updates came with the other answers; the table is only created (a write) if it is not there yet
+    const currentStatus = await migrations
+      .status({ ...db, exec: async () => {} })
+      .catch(() => migrations.status(db));
     return {
       applied: currentStatus.applied.length,
       latest: currentStatus.applied.at(-1) || '',
@@ -89,7 +92,7 @@ export async function status(rec) {
       marketingOpen: await readMarketingOpen(db),
       integrations: await readIntegrations(db),
       requests: await readRequestLimit(db),
-      schema: await schemaOf(conn),
+      schema: await schemaOf(db),
     };
   } finally {
     await conn.close();
