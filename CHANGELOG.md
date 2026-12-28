@@ -2,6 +2,11 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.30.3
+
+- Console, Add a store: the Modules step now offers everything the store page can switch: Appointments, Time slots, Team (staff logins, with a limit on how many), Messages and WhatsApp order messages. They were only available after the store was created. The summary lists what is ticked, and the onboarding command has matching options (and one for the restaurant type, which it was missing).
+- Fixed: switching on Messages with no automatic replies written failed with a database error, both when creating a store and from the store page. Empty replies are now saved as empty text.
+
 ## 1.30.2
 
 - Console: opening a store's admin and the subscription history are much faster. Each used to start the database tool three or four times, one after another; each now does it once. Opening the admin also no longer checks or updates the whole store first.

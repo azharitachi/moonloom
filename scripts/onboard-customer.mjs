@@ -10,6 +10,12 @@
 //   one of --months=12 | --days=30 | --until=2027-01-31     length of the first subscription (a date means the end of that day)
 //   --rx                                                  prescriptions for a pharmacy (upload + pharmacist approval)
 //   --tax=federal|provincial [--province=punjab|sindh|kpk|balochistan|ict] [--tax-rate=16]   sales tax (leave out for none)
+//   --restaurant                                          a menu instead of stock
+//   --appointments                                        services booked at a time with a person (salons, spas)
+//   --slots                                               delivery and pickup time windows at checkout
+//   --team [--max-staff=5]                                staff logins for the admin
+//   --inbox                                               the Messages inbox
+//   --whatsapp                                            WhatsApp order messages (add credits later)
 //   --pos [--max-cashiers=5]                              the till at the counters (needs --branches)
 //   --warehouses [--max-warehouses=2]                      warehouses and the stock ledger (needs --branches)
 //   --fbr [--fbr-mode=mock|sandbox|production]             FBR digital invoicing for the till (needs --pos, not for provincial tax)
@@ -63,6 +69,13 @@ await runCli(async () => {
       maxBranches: str('max-branches'),
       pos: !!opts.pos,
       rx: !!opts.rx,
+      restaurant: !!opts.restaurant,
+      appointments: !!opts.appointments,
+      slots: !!opts.slots,
+      team: !!opts.team,
+      maxStaff: str('max-staff'),
+      inbox: !!opts.inbox,
+      whatsapp: !!opts.whatsapp,
       taxMode: str('tax'),
       taxProvince: str('province'),
       taxRate: str('tax-rate'),

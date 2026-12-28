@@ -738,12 +738,12 @@ export async function writeInbox(db, item) {
   const now = new Date().toISOString();
   const days = Math.max(0, Math.min(365, Math.round(Number(item.retentionDays)))) || 0;
   const auto = item.auto || {};
+  // an empty reply is an empty text, not NULL (lit() writes NULL for ''), because the columns cannot be NULL
   const text = (key) =>
-    lit(
-      String(auto[key] || '')
-        .trim()
-        .slice(0, 1500),
-    );
+    `'${String(auto[key] || '')
+      .trim()
+      .slice(0, 1500)
+      .replace(/'/g, "''")}'`;
   await db.exec(`INSERT INTO store_inbox (id, enabled, retention_days, auto_order, auto_product, auto_other, updated_at) VALUES (1, ${item.enabled ? 1 : 0}, ${days}, ${text('order')}, ${text('product')}, ${text('other')}, ${lit(now)})
     ON CONFLICT (id) DO UPDATE SET enabled = excluded.enabled, retention_days = excluded.retention_days, auto_order = excluded.auto_order, auto_product = excluded.auto_product, auto_other = excluded.auto_other, updated_at = excluded.updated_at;`);
   try {

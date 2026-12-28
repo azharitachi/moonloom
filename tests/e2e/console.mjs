@@ -1363,6 +1363,41 @@ await run('console-contract-details', async () => {
   await wizardPage.context().close();
 });
 
+await run('console-add-store-modules', async () => {
+  // every switch the store page has is also offered when the store is created
+  const page = await openAs('admin', 'add');
+  await step(
+    page,
+    'the Modules step offers every module, and the summary lists what is ticked',
+    async () => {
+      await page.evaluate(() => (location.hash = '#/add'));
+      await page.getByPlaceholder('e.g. Acme Traders').fill('Modules Mart');
+      await page.getByPlaceholder('owner@acme.pk').fill('mm@x.com');
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await page.getByRole('button', { name: 'Continue' }).click();
+      for (const field of ['appointments', 'slots', 'team', 'inbox', 'whatsapp'])
+        await page.getByTestId(`mod-${field}`).waitFor();
+      for (const field of ['appointments', 'slots', 'team', 'inbox', 'whatsapp'])
+        await page.getByTestId(`mod-${field}`).check();
+      await snap(page, 'wizard-modules');
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await page.getByTestId('limit-maxStaff').fill('4');
+      for (let count = 0; count < 3; count++)
+        await page.getByRole('button', { name: 'Continue' }).click();
+      const summary = await page.locator('.summary').innerText();
+      for (const word of [
+        'Appointments',
+        'Time slots',
+        'Team (4 staff)',
+        'Messages',
+        'WhatsApp messages',
+      ])
+        ok(summary.includes(word), `the summary does not mention ${word}`);
+    },
+  );
+  await page.context().close();
+});
+
 await run('console-add-store', async () => {
   // an admin asks for a store: nothing is built until the contract is signed
   const admin = await openAs('admin', 'contracts');

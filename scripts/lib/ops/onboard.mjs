@@ -25,6 +25,11 @@ import {
   writeWarehouses,
   writeRx,
   writeRestaurant,
+  writeTeam,
+  writeSlots,
+  writeAppointments,
+  writeInbox,
+  writeWhatsapp,
   writeIntegrations,
   writeRequestLimit,
   COURIER_CHOICES,
@@ -241,6 +246,17 @@ export async function onboard(product, log = noop, { checkOnly = false } = {}) {
       });
     if (product.rx) await writeRx(db, { enabled: true });
     if (product.restaurant) await writeRestaurant(db, { enabled: true });
+    if (product.team)
+      await writeTeam(db, { enabled: true, max: limitValue(product.maxStaff, 'staff') ?? 0 });
+    if (product.slots) await writeSlots(db, { enabled: true });
+    if (product.appointments) await writeAppointments(db, { enabled: true });
+    if (product.inbox)
+      await writeInbox(db, {
+        enabled: true,
+        retentionDays: 30,
+        auto: { order: '', product: '', other: '' },
+      });
+    if (product.whatsapp) await writeWhatsapp(db, { enabled: true, tag: slug });
     await writeIntegrations(
       db,
       integrationsFrom(product, { couriers: false, allowed: COURIER_CHOICES, payments: false }),

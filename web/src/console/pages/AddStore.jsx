@@ -39,6 +39,12 @@ function freshForm() {
     fbrMode: 'mock',
     rx: false,
     restaurant: false,
+    team: false,
+    maxStaff: '',
+    slots: false,
+    appointments: false,
+    inbox: false,
+    whatsapp: false,
     couriers: false,
     courierList: ['postex', 'tcs', 'leopards'],
     payments: false,
@@ -379,6 +385,47 @@ function Steps({ step, file, change, needsContract }) {
           />
         </div>
         <div>
+          <h2>Appointments and time slots</h2>
+          <Mod
+            title="Appointments"
+            desc="For salons, spas and other services booked at a time with a person: customers pick a service, a person and a time at /book. The store adds its people, hours and services itself."
+            field="appointments"
+            file={file}
+            change={apply}
+          />
+          <Mod
+            title="Time slots"
+            desc="Shoppers choose a delivery or pickup window at checkout. The store sets its weekly windows in the admin."
+            field="slots"
+            file={file}
+            change={apply}
+          />
+        </div>
+        <div>
+          <h2>Staff and customer messages</h2>
+          <Mod
+            title="Team (staff logins)"
+            desc="The owner can give staff their own admin logins, each with their own permissions."
+            field="team"
+            file={file}
+            change={apply}
+          />
+          <Mod
+            title="Messages"
+            desc="Shoppers write to the store from their account and staff answer in Admin → Messages. Closed conversations are deleted after 30 days; the store can change that."
+            field="inbox"
+            file={file}
+            change={apply}
+          />
+          <Mod
+            title="WhatsApp order messages"
+            desc="Order messages go to shoppers who ask for them, paid for with credits (one credit is one message). It starts with none: add the credits the customer buys from the store page afterwards."
+            field="whatsapp"
+            file={file}
+            change={apply}
+          />
+        </div>
+        <div>
           <h2>Couriers and payments</h2>
           <IntegrationsBox
             value={file}
@@ -412,6 +459,7 @@ function Steps({ step, file, change, needsContract }) {
       file.branches ? num('Branches', 'maxBranches', 'How many outlets it may add.') : null,
       file.warehouses ? num('Warehouses', 'maxWarehouses') : null,
       file.pos ? num('Cashiers', 'maxCashiers', 'Cashier logins for the till.') : null,
+      file.team ? num('Staff logins', 'maxStaff', 'How many staff the owner may add.') : null,
     ].filter(Boolean);
     return (
       <div className="form">
@@ -593,6 +641,11 @@ function Summary({ file, needsContract }) {
       file.fbr ? `FBR (${file.fbrMode})` : '',
       file.rx ? 'Prescriptions' : '',
       file.restaurant ? 'Restaurant' : '',
+      file.appointments ? 'Appointments' : '',
+      file.slots ? 'Time slots' : '',
+      file.team ? `Team (${limitWord(+(file.maxStaff || 0))} staff)` : '',
+      file.inbox ? 'Messages' : '',
+      file.whatsapp ? 'WhatsApp messages' : '',
     ]
       .filter(Boolean)
       .join(', ') || 'None: online store only';
@@ -788,6 +841,12 @@ export default function AddStore() {
       fbrMode: file.fbrMode,
       rx: file.rx,
       restaurant: file.restaurant,
+      team: file.team,
+      maxStaff: file.maxStaff || '0',
+      slots: file.slots,
+      appointments: file.appointments,
+      inbox: file.inbox,
+      whatsapp: file.whatsapp,
       couriers: file.couriers,
       courierList: file.courierList,
       payments: file.payments,
