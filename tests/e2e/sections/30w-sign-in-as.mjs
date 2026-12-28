@@ -211,6 +211,26 @@ section('sign-in-as', async (page) => {
     eq(await page.getByTestId('signin-as-open').count(), 0, 'no sign in as from inside it');
     await page.getByTestId('imp-return').click();
     await page.waitForURL(/\/admin\/login/);
+
+    // a slow store (cold start, far database) must not make the page say it failed: it waits, then signs in
+    const slow = `f${RUN}`.padEnd(48, 'd');
+    make(slow);
+    await page.evaluate(() => window.localStorage.clear());
+    await page.route('**/auth/impersonate', async (route) => {
+      await new Promise((done) => setTimeout(done, 2500));
+      await route.continue();
+    });
+    await page.goto(`${BASE}/admin/impersonate#code=${slow}`);
+    await page.waitForTimeout(1200);
+    eq(
+      await page.getByText('Could not open the admin').count(),
+      0,
+      'no failure message while the store is still answering',
+    );
+    await page.getByTestId('imp-bar').waitFor({ timeout: 15000 });
+    await page.unroute('**/auth/impersonate');
+    await page.getByTestId('imp-return').click();
+    await page.waitForURL(/\/admin\/login/);
   });
 
   await step(page, 'tidy up', async () => {

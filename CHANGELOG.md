@@ -2,6 +2,15 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.30.2
+
+- Console: opening a store's admin and the subscription history are much faster. Each used to start the database tool three or four times, one after another; each now does it once. Opening the admin also no longer checks or updates the whole store first.
+- Opening the admin from the Console: the store's sign-in page no longer shows "link is not complete" or a failure while a slow store is still answering. It reads the one-time code once and waits, so a slow answer is no longer mistaken for a failure that "fixes itself on refresh".
+
+## 1.30.1
+
+- Every deploy to `main` now also creates a GitHub release named after the version in `package.json` (tag `v1.30.1`), with that version's entry from this file as its notes, followed by GitHub's list of merged pull requests. A version that already has a release is skipped, so re-running a deploy is safe. A unit test fails if the version has no entry here.
+
 ## 1.30.0
 
 - New feature, **Appointments** (salons, barbers, spas, car washes, clinics): the Console switches it on per store (Subscription tab). The store lists its services (a product marked as a service, with how long it takes) and its people (a profile with photo, bio, specialities, weekly hours, time off, and the services each one does, with an optional price or time of their own). Shoppers choose a service, then a person, then a free day and time, and are booked in; one customer at a time per person, so a time can never be given twice (the database refuses it). A booking is an ordinary order, so payment (pay at the store, bank transfer, JazzCash), tax, emails, reports and WhatsApp work as before. Customers see, move and cancel their booking (guests with the booking number and phone); the cancellation window and late fee are set by the store. The admin has a day calendar per person, a list of all bookings, a walk-in booking panel, visited / did not come (with an optional fee) / cancel / move, customer history, and a reminder sent by email or WhatsApp before the visit. Coupons and loyalty points are not applied to bookings. Four new email templates and two WhatsApp templates. A store that sells only bookings can switch on "Only offer bookings" (Appointments, Settings): the shop then opens on Book now, and the home page, catalogue, deals, search, cart and checkout are hidden; ordinary orders are refused. Migration `0026_appointments.sql`.

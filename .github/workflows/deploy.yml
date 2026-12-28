@@ -48,3 +48,34 @@ jobs:
           --account="$CLOUDFLARE_ACCOUNT_ID"
           --turnstile-site-key="$TURNSTILE_SITE_KEY"
           --turnstile-secret="$TURNSTILE_SECRET"
+
+  # After a successful deploy: a GitHub release for this version, with the CHANGELOG entry as its notes plus GitHub's own
+  # list of what was merged. Needs write access, so it is a separate job and the deploy job above stays read-only.
+  release:
+    name: Release notes
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Create the release
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists, nothing to do."
+            exit 0
+          fi
+          node scripts/release-notes.mjs "$version" > release-notes.md
+          gh release create "$tag" \
+            --target "$GITHUB_SHA" \
+            --title "Moonloom $version" \
+            --notes-file release-notes.md \
+            --generate-notes
