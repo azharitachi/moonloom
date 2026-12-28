@@ -165,6 +165,10 @@ for (const sig of ['SIGINT', 'SIGTERM'])
 
 process.on('exit', () => local.stopAll());
 
+// one store's failure must never take every store down: log it and keep serving
+for (const event of ['uncaughtException', 'unhandledRejection'])
+  process.on(event, (error) => console.error(`[console] ${event}:`, error?.stack || error));
+
 server.on('error', (event) => {
   console.error(
     event.code === 'EADDRINUSE'

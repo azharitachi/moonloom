@@ -43,6 +43,8 @@ export default function AdminProductEdit() {
     };
   }, [id]);
 
+  // categories and filters made from this page, kept until the page's own lists are fetched again
+  const [made, setMade] = useState({ categories: [], filters: null });
   const [round, setRound] = useState(0);
   const [carry, setCarry] = useState({});
   const save = async (body, another) => {
@@ -128,8 +130,17 @@ export default function AdminProductEdit() {
         key={round}
         initial={initial}
         defaults={carry}
-        categories={data.categories}
-        filters={data.filters}
+        categories={[
+          ...data.categories,
+          ...made.categories.filter(
+            (item) => !data.categories.some((known) => known.id === item.id),
+          ),
+        ]}
+        filters={made.filters || data.filters}
+        onCategoryCreated={(category) =>
+          setMade((before) => ({ ...before, categories: [...before.categories, category] }))
+        }
+        onFiltersChanged={(items) => setMade((before) => ({ ...before, filters: items }))}
         onSave={save}
       />
     </>

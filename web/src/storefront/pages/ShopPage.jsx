@@ -48,6 +48,7 @@ export default function ShopPage() {
       <CategoryChips params={params} apply={apply} />
       <div className="avail-switch">
         <Segmented
+          variant="tabs"
           value={params.get('availability') || ''}
           onChange={(other) => {
             const next = new URLSearchParams(params);

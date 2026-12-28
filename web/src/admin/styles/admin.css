@@ -2099,3 +2099,32 @@ html[data-area='admin'] .select-option:focus-visible {
   background: #000;
   margin-top: 8px;
 }
+
+/* "New category" / "Add value" on the product page */
+.quick-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+.quick-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.quick-value {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.quick-value input {
+  min-width: 140px;
+  max-width: 220px;
+  padding: 6px 10px;
+  border: 1px solid var(--border, #d9d9e3);
+  border-radius: 999px;
+  font: inherit;
+  background: var(--surface, #fff);
+  color: inherit;
+}

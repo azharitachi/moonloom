@@ -104,6 +104,82 @@ section('products', async (page) => {
     const response = await api.call('PUT', `/admin/products/${id}`, { price: 99999999999 });
     ok(response.status >= 400 && response.status < 500, `expected a 4xx, got ${response.status}`);
   });
+  await step(page, 'a category and a filter can be made from the product page', async () => {
+    const category = `E2E Quick Cat ${RUN}`.slice(0, 40);
+    const filterName = `E2E Quick ${RUN}`.slice(0, 30);
+    const quick = `E2E Quick Item ${RUN}`;
+    await go(page, '/admin/products/new');
+    await fill(page, 'Product name', quick);
+
+    // new category in a side panel: Enter inside it must not save the product, and the new category is chosen
+    await page.getByTestId('new-category').click();
+    await fill(page, 'Category name', category);
+    if (process.env.E2E_SHOTS) {
+      await page.waitForTimeout(600); // the panel slides in
+      await page.screenshot({ path: `${process.env.E2E_SHOTS}/product-new-category.png` });
+    }
+    await page.getByLabel('Category name').press('Enter');
+    await page.getByText('Category added').first().waitFor();
+    ok(
+      /\/admin\/products\/new/.test(page.url()),
+      'saving the category must not leave the product page',
+    );
+    await page.locator('.select-trigger', { hasText: category }).first().waitFor();
+
+    // new filter in a side panel, then a value typed straight into it and ticked for this product
+    await page.getByTestId('new-filter').click();
+    await fill(page, 'Filter name', filterName);
+    const add = page.getByPlaceholder(/Type options/i).first();
+    await add.fill('Nike');
+    await add.press('Enter');
+    await page.getByRole('button', { name: /create filter/i }).click();
+    await page.getByText('Filter created').first().waitFor();
+    await page.getByRole('button', { name: 'Nike' }).click();
+    const slug = (await api.call('GET', '/admin/filters')).json.items.find(
+      (item) => item.label === filterName,
+    ).slug;
+    await page.getByTestId(`add-value-${slug}`).click();
+    const typed = page.getByTestId(`new-value-${slug}`);
+    await typed.fill('Puma');
+    await typed.press('Enter');
+    await page.getByRole('button', { name: 'Puma' }).waitFor();
+    if (process.env.E2E_SHOTS) {
+      await page.getByRole('button', { name: 'Puma' }).scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${process.env.E2E_SHOTS}/product-new-filter-value.png` });
+    }
+    ok(/\/admin\/products\/new/.test(page.url()), 'adding a value must not save the product');
+
+    await fill(page, 'Selling price', 900);
+    await fill(page, 'In stock', 3);
+    await page.getByRole('button', { name: 'Create product' }).click();
+    let row;
+    for (let index = 0; index < 40 && !row; index++) {
+      const list = (await api.call('GET', `/admin/products?q=${encodeURIComponent(quick)}`)).json;
+      row = (list.products || list.items || []).find((item) => item.name === quick);
+      if (!row) await page.waitForTimeout(250);
+    }
+    ok(row, 'the product was not saved');
+    const { product } = (await api.call('GET', `/admin/products/${row.id}`)).json;
+    const made = (await api.call('GET', '/admin/categories?all=1')).json.items.find(
+      (item) => item.name === category,
+    );
+    const filter = (await api.call('GET', '/admin/filters')).json.items.find(
+      (item) => item.label === filterName,
+    );
+    eq(product.category_id, made.id, 'the product is in the new category');
+    eq(
+      filter.values
+        .map((value) => value.label)
+        .sort()
+        .join(','),
+      'Nike,Puma',
+      'both values exist on the filter',
+    );
+    eq(product.value_ids.length, 2, 'the product is tagged with both values');
+    await api.call('DELETE', `/admin/products/${row.id}`);
+    await api.call('DELETE', `/admin/categories/${made.id}`);
+    await api.call('DELETE', `/admin/filters/${filter.id}`);
+  });
   await step(page, 'delete the product', async () => {
     const response = await api.call('DELETE', `/admin/products/${id}`);
     ok(response.status < 300, `delete returned ${response.status}`);

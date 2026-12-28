@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { trackList } from './migrations.mjs';
 import { monthStart } from '../../api/shared/services/whatsapp/credits.js';
 
 // NOT new URL(...).pathname: on Windows that gives "/C:/Users/..." which is not a path.
@@ -308,6 +309,9 @@ export async function connect(text) {
       connectionString: text.databaseUrl,
       ssl: local ? false : { rejectUnauthorized: false },
     });
+    // a database that hangs up (idle timeout, restart, network blip) emits 'error' on the client; with no listener Node
+    // treats that as uncaught and ends the whole process (the Console container) — keep it as an error of the next query
+    client.on('error', () => {});
     await client.connect();
     return {
       kind: 'pg',
@@ -383,9 +387,12 @@ export async function connect(text) {
 // Everything the Console needs to show a store, fetched with one round trip. The readers below ask for exactly these queries, so
 // they get their answers from here instead of starting wrangler again. If any table is missing (an older store) the single call
 // fails, and we quietly fall back to asking one question at a time.
-const STATUS_QUERIES = [
+const LIMITS_WITH_VARIANTS =
+  'SELECT max_products, max_categories, max_promotions, max_variants FROM store_limits WHERE id = 1';
+const statusQueries = (kind) => [
   'SELECT 1 FROM subscription LIMIT 1',
   'SELECT * FROM subscription WHERE id = 1',
+  LIMITS_WITH_VARIANTS,
   'SELECT max_products, max_categories, max_promotions FROM store_limits WHERE id = 1',
   'SELECT branches_enabled, max_branches FROM store_fulfilment WHERE id = 1',
   'SELECT pos_enabled, max_cashiers FROM store_pos WHERE id = 1',
@@ -395,6 +402,12 @@ const STATUS_QUERIES = [
   'SELECT enabled, windows FROM store_slots WHERE id = 1',
   'SELECT * FROM store_inbox WHERE id = 1',
   'SELECT enabled, mode, pos_fee FROM store_fbr WHERE id = 1',
+  'SELECT * FROM store_tax WHERE id = 1',
+  'SELECT enabled, open, prep_minutes FROM store_restaurant WHERE id = 1',
+  'SELECT enabled FROM store_appointments WHERE id = 1',
+  'SELECT enabled FROM store_whatsapp WHERE id = 1',
+  whatsappSums(new Date()),
+  WHATSAPP_RECENT,
   'SELECT couriers_enabled, couriers_allowed, payments_enabled FROM store_integrations WHERE id = 1',
   'SELECT max_per_day FROM store_request_limit WHERE id = 1',
   'SELECT day, n FROM request_counts ORDER BY day DESC LIMIT 1',
@@ -409,18 +422,55 @@ const STATUS_QUERIES = [
     'categories',
     'discounts',
   ].map((item) => `SELECT COUNT(*) AS n FROM ${item}`),
+  trackList(kind), // which updates the database has had (the schema line)
 ];
+const TABLES = {
+  d1: "SELECT name FROM sqlite_master WHERE type = 'table'",
+  pg: 'SELECT table_name AS name FROM information_schema.tables WHERE table_schema = current_schema()',
+};
+const tableOf = (sql) => /\bFROM\s+([a-z0-9_]+)/i.exec(sql)?.[1];
 export async function withStatusPrefetched(db) {
   if (!db.rowsMany) return db;
-  let answers;
+  const all = statusQueries(db.kind);
+  const answers = new Map();
+  const ask = async (sqls, have) => {
+    const rows = await db.rowsMany(sqls);
+    sqls.forEach((sql, index) => answers.set(sql, rows[index]));
+    // a table this store does not have yet answers the way a missing table always did: with the error the reader expects
+    for (const sql of all)
+      if (!answers.has(sql) && !have.has(tableOf(sql)))
+        answers.set(sql, new Error(`no such table: ${tableOf(sql)}`));
+  };
+  const everything = { has: () => true };
   try {
-    answers = new Map();
-    const rows = await db.rowsMany(STATUS_QUERIES);
-    STATUS_QUERIES.forEach((statusQuery, index) => answers.set(statusQuery, rows[index]));
+    await ask(all, everything); // a store that is up to date: ONE call
   } catch {
-    return db;
+    try {
+      // an older store (a table or column is missing): ONE call to see its tables, ONE for what it has — not one call per question
+      const tables = new Set((await db.rows(TABLES[db.kind])).map((item) => item.name));
+      const present = all.filter((sql) => tables.has(tableOf(sql)));
+      try {
+        await ask(present, tables);
+      } catch {
+        await ask(
+          present.filter((sql) => sql !== LIMITS_WITH_VARIANTS),
+          tables,
+        ); // the store without the variant limit yet
+        answers.set(LIMITS_WITH_VARIANTS, new Error('no such column: max_variants'));
+      }
+    } catch {
+      return db;
+    }
   }
-  return { ...db, rows: async (sql) => (answers.has(sql) ? answers.get(sql) : db.rows(sql)) };
+  return {
+    ...db,
+    rows: async (sql) => {
+      if (!answers.has(sql)) return db.rows(sql);
+      const answer = answers.get(sql);
+      if (answer instanceof Error) throw answer;
+      return answer;
+    },
+  };
 }
 
 // Collects the writes and sends them in one go (flush), instead of one wrangler start per statement.
@@ -738,12 +788,12 @@ export async function writeInbox(db, item) {
   const now = new Date().toISOString();
   const days = Math.max(0, Math.min(365, Math.round(Number(item.retentionDays)))) || 0;
   const auto = item.auto || {};
+  // an empty reply is an empty text, not NULL (lit() writes NULL for ''), because the columns cannot be NULL
   const text = (key) =>
-    lit(
-      String(auto[key] || '')
-        .trim()
-        .slice(0, 1500),
-    );
+    `'${String(auto[key] || '')
+      .trim()
+      .slice(0, 1500)
+      .replace(/'/g, "''")}'`;
   await db.exec(`INSERT INTO store_inbox (id, enabled, retention_days, auto_order, auto_product, auto_other, updated_at) VALUES (1, ${item.enabled ? 1 : 0}, ${days}, ${text('order')}, ${text('product')}, ${text('other')}, ${lit(now)})
     ON CONFLICT (id) DO UPDATE SET enabled = excluded.enabled, retention_days = excluded.retention_days, auto_order = excluded.auto_order, auto_product = excluded.auto_product, auto_other = excluded.auto_other, updated_at = excluded.updated_at;`);
   try {
@@ -849,6 +899,19 @@ export async function writeSlots(db, item) {
   }
 }
 // WhatsApp order messages: the service provider switches the feature on and records each top-up of credits (one credit = one message).
+// All the credit sums of this month in ONE query (the Console used to ask five separate questions, each starting wrangler).
+const WHATSAPP_RECENT =
+  'SELECT kind, credits, note, paid, created_at FROM whatsapp_credits ORDER BY created_at DESC LIMIT 8';
+const whatsappSums = (now) => {
+  const from = lit(monthStart(now));
+  const total = (where) => `COALESCE(SUM(CASE WHEN ${where} THEN credits ELSE 0 END), 0)`;
+  return `SELECT COALESCE(SUM(credits), 0) AS balance,
+    ${total(`created_at < ${from}`)} AS carried,
+    ${total(`created_at >= ${from} AND kind IN ('topup', 'adjust') AND credits > 0`)} AS added,
+    ${total(`created_at >= ${from} AND kind = 'use'`)} AS used,
+    ${total(`created_at >= ${from} AND kind = 'refund'`)} AS refunded
+    FROM whatsapp_credits`;
+};
 // Credits never expire; what is left at month end carries over. The numbers are for this calendar month in Pakistan time.
 export async function readWhatsapp(db) {
   const empty = {
@@ -862,20 +925,15 @@ export async function readWhatsapp(db) {
     recent: [],
   };
   try {
-    const number = async (where = '') =>
-      Number(
-        (await db.rows(`SELECT COALESCE(SUM(credits), 0) AS n FROM whatsapp_credits ${where}`))[0]
-          ?.n || 0,
-      );
     const now = new Date();
-    const from = lit(monthStart(now));
     const row = (await db.rows('SELECT enabled FROM store_whatsapp WHERE id = 1'))[0];
+    const sums = (await db.rows(whatsappSums(now)))[0] || {};
     const [balance, carried, added, usedRaw, refunded] = [
-      await number(),
-      await number(`WHERE created_at < ${from}`),
-      await number(`WHERE created_at >= ${from} AND kind IN ('topup', 'adjust') AND credits > 0`),
-      await number(`WHERE created_at >= ${from} AND kind = 'use'`),
-      await number(`WHERE created_at >= ${from} AND kind = 'refund'`),
+      Number(sums.balance || 0),
+      Number(sums.carried || 0),
+      Number(sums.added || 0),
+      Number(sums.used || 0),
+      Number(sums.refunded || 0),
     ];
     const used = Math.max(0, -usedRaw - refunded);
     return {
@@ -890,11 +948,7 @@ export async function readWhatsapp(db) {
         year: 'numeric',
         timeZone: 'Asia/Karachi',
       }),
-      recent: (
-        await db.rows(
-          'SELECT kind, credits, note, paid, created_at FROM whatsapp_credits ORDER BY created_at DESC LIMIT 8',
-        )
-      ).map((item) => ({
+      recent: (await db.rows(WHATSAPP_RECENT)).map((item) => ({
         ...item,
         credits: Number(item.credits),
         paid: item.paid == null ? null : Number(item.paid),

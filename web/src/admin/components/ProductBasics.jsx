@@ -2,6 +2,7 @@ import Field from '../../shared/components/ui/Field.jsx';
 import { useSettings } from '../../shared/hooks/useSettings.js';
 import Select from '../../shared/components/ui/Select.jsx';
 import Lock from './Lock.jsx';
+import QuickCategory from './QuickCategory.jsx';
 import FormSection from '../../shared/components/ui/FormSection.jsx';
 import Counter from '../../shared/components/ui/Counter.jsx';
 import { formatPrice } from '../../shared/lib/format.js';
@@ -29,7 +30,7 @@ function ProfitNote({ price, cost, tax = 0 }) {
 }
 
 // lock: { details, prices } = parts the signed-in staff member may not change
-export default function ProductBasics({ form, set, categories, lock = {} }) {
+export default function ProductBasics({ form, set, categories, onCategoryCreated, lock = {} }) {
   const taxCfg = useSettings().tax;
   const price = Number(form.price) || 0;
   const rate = form.tax_rate === '' || form.tax_rate == null ? taxCfg?.rate : Number(form.tax_rate);
@@ -65,6 +66,13 @@ export default function ProductBasics({ form, set, categories, lock = {} }) {
             value={form.category_id}
             onChange={(value) => set({ category_id: value })}
             options={categories.map((category) => ({ value: category.id, label: category.name }))}
+          />
+          <QuickCategory
+            count={categories.length}
+            onCreated={(category) => {
+              onCategoryCreated(category);
+              set({ category_id: category.id });
+            }}
           />
         </Field>
       </Lock>
