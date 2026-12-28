@@ -39,6 +39,7 @@ const EMPTY = {
   upcoming: false,
   launch_at: '',
   price_tba: false,
+  price_on_request: false,
   teaser: true,
 };
 
@@ -167,7 +168,8 @@ export default function ProductForm({
       return;
     }
     const tba = form.upcoming && form.price_tba;
-    if (!tba && !(Number(form.price) > 0)) {
+    const ask = !tba && !!form.price_on_request;
+    if (!tba && !ask && !(Number(form.price) > 0)) {
       setError('Enter a selling price greater than 0.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -178,7 +180,8 @@ export default function ProductForm({
       await onSave(
         {
           ...form,
-          price: tba ? 0 : Number(form.price),
+          price: tba || ask ? 0 : Number(form.price),
+          price_on_request: ask,
           upcoming: !!form.upcoming,
           price_tba: tba,
           launch_at:
@@ -347,6 +350,7 @@ export default function ProductForm({
                 extras={extras}
                 costBase={form.cost_price}
                 basePrice={form.price}
+                askAll={!!form.price_on_request && !(form.upcoming && form.price_tba)}
                 onChange={(variants) => set({ variants })}
               />
               {!form.variants.length && (

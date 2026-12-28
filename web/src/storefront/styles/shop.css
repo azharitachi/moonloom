@@ -2862,3 +2862,31 @@ html:has(.hero--lookbook) .rail-grid {
 .locmap-full-search .locsearch {
   margin-bottom: 8px;
 }
+
+/* "Contact for price" */
+.price-ask {
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--primary);
+}
+.ask-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line, #e8e0ea);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.ask-box p {
+  margin: 0;
+}
+.ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ask-actions .btn {
+  flex: 1 1 160px;
+  justify-content: center;
+}

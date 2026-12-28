@@ -13,7 +13,7 @@ export default function ProductRow({ product, highlight }) {
   const { restaurant } = useSettings();
   const off = discountPercent(product.price, product.compare_at_price);
   const soon = !!product.upcoming;
-  const soldOut = !soon && product.total_stock <= 0;
+  const soldOut = !soon && !product.price_on_request && product.total_stock <= 0;
   const colors = (product.colors || [])
     .map((color) => ({ ...color, swatch: swatchOf(color.name, color.swatch) }))
     .filter((color) => color.swatch); // a colour with no known shade shows no dot
@@ -65,6 +65,10 @@ export default function ProductRow({ product, highlight }) {
         <div className="prow-foot">
           {product.price_tba ? (
             <span className="price-tba">Price to be announced</span>
+          ) : product.price_on_request ? (
+            <span className="price-tba" data-testid="price-ask">
+              Contact for price
+            </span>
           ) : (
             <Price
               price={product.price}

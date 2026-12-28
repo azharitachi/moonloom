@@ -16,6 +16,7 @@ export default function VariantEditor({
   extras = [],
   basePrice,
   costBase,
+  askAll = false,
 }) {
   const { options } = useSite();
   const { branches, restaurant } = useSettings();
@@ -65,7 +66,8 @@ export default function VariantEditor({
       {variants.length > 0 && (
         <p className="field-hint">
           Leave a variant’s price empty to use the product’s selling price. Set it only when this
-          size or colour costs more or less. The same goes for the purchase price.
+          size or colour costs more or less. The same goes for the purchase price. Tick “Contact for
+          price” on a variant that shoppers should ask about instead of buying.
         </p>
       )}
       {variants.map((variant, index) => (
@@ -115,22 +117,43 @@ export default function VariantEditor({
               onChange={(event) => update(index, { stock: Number(event.target.value) })}
             />
           )}
-          <Field
-            label="Price"
-            optional
-            icon="cash"
-            type="number"
-            inputMode="numeric"
-            min="1"
-            max={limits.price}
-            value={variant.price ?? ''}
-            placeholder={basePrice ? `${basePrice}` : 'Same'}
-            onChange={(event) =>
-              update(index, {
-                price: event.target.value === '' ? null : Number(event.target.value),
-              })
-            }
-          />
+          <div className="vprice">
+            <Field
+              label="Price"
+              optional
+              icon="cash"
+              type="number"
+              inputMode="numeric"
+              min="1"
+              max={limits.price}
+              disabled={askAll || !!variant.price_on_request}
+              value={askAll || variant.price_on_request ? '' : (variant.price ?? '')}
+              placeholder={
+                askAll || variant.price_on_request ? 'Contact' : basePrice ? `${basePrice}` : 'Same'
+              }
+              onChange={(event) =>
+                update(index, {
+                  price: event.target.value === '' ? null : Number(event.target.value),
+                })
+              }
+            />
+            {!askAll && (
+              <label className="vask">
+                <input
+                  type="checkbox"
+                  checked={!!variant.price_on_request}
+                  onChange={(event) =>
+                    update(index, {
+                      price_on_request: event.target.checked,
+                      ...(event.target.checked ? { price: null } : {}),
+                    })
+                  }
+                  data-testid="variant-ask"
+                />
+                <span>Contact for price</span>
+              </label>
+            )}
+          </div>
           <Field
             label="Purchase price"
             optional
@@ -196,6 +219,7 @@ export default function VariantEditor({
               sku: '',
               stock: 10,
               price: null,
+              price_on_request: false,
               cost_price: null,
             },
           ])

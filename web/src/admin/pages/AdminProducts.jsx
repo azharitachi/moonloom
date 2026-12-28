@@ -65,7 +65,11 @@ const COLUMNS = [
     label: 'Price',
     align: 'right',
     render: (product) =>
-      product.launch?.price_tba ? 'To be announced' : formatPrice(product.price),
+      product.launch?.price_tba
+        ? 'To be announced'
+        : product.price_on_request
+          ? 'Contact for price'
+          : formatPrice(product.price),
   },
   { key: 'stock', label: 'Stock', render: stockPill },
   {

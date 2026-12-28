@@ -13,7 +13,7 @@ export default function ProductCard({ product, highlight }) {
   const { restaurant } = useSettings();
   const off = discountPercent(product.price, product.compare_at_price);
   const soon = !!product.upcoming;
-  const soldOut = !soon && product.total_stock <= 0;
+  const soldOut = !soon && !product.price_on_request && product.total_stock <= 0;
   const [first, second] = product.images;
   const colors = (product.colors || [])
     .map((color) => ({ ...color, swatch: swatchOf(color.name, color.swatch) }))
@@ -41,6 +41,10 @@ export default function ProductCard({ product, highlight }) {
         </h3>
         {product.price_tba ? (
           <span className="price-tba">Price to be announced</span>
+        ) : product.price_on_request ? (
+          <span className="price-tba" data-testid="price-ask">
+            Contact for price
+          </span>
         ) : (
           <Price
             price={product.price}

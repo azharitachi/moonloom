@@ -5,6 +5,7 @@ import { dimsOf, valueOf } from '../../../shared/lib/options.js';
 import { discountPercent, formatPrice } from '../../../shared/lib/format.js';
 import { comingLabel } from '../../../shared/lib/launch.js';
 import NotifyForm from './NotifyForm.jsx';
+import ContactForPrice from './ContactForPrice.jsx';
 import Button from '../../../shared/components/ui/Button.jsx';
 import Price from '../../../shared/components/ui/Price.jsx';
 import QuantityInput from '../../../shared/components/ui/QuantityInput.jsx';
@@ -99,10 +100,15 @@ export default function ProductInfo({ product, summary }) {
   const regular = (currentVariant) =>
     currentVariant.regular_price ?? currentVariant.price ?? product.price;
   const unit = variant ? sale(variant) : product.price;
-  const prices = product.variants.map(sale);
-  const lowest = Math.min(...prices);
-  const highest = Math.max(...prices);
+  // "contact for price": the whole product, or only the chosen variant, has no price (the cart and the total do not apply)
+  const asks = !!product.price_on_request || !!variant?.price_on_request;
+  const prices = product.variants.filter((item) => !item.price_on_request).map(sale);
+  const lowest = prices.length ? Math.min(...prices) : 0;
+  const highest = prices.length ? Math.max(...prices) : 0;
   const range = !variant && highest > lowest;
+  // some sizes or colours are priced and others are on request: say so next to the "From" price
+  const partly =
+    !product.price_on_request && product.variants.some((item) => item.price_on_request);
   const compareAt = variant
     ? regular(variant) > unit
       ? regular(variant)
@@ -222,17 +228,31 @@ export default function ProductInfo({ product, summary }) {
         </p>
       )}
       <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
-        <span className="pinfo-price">
-          <Price price={range ? lowest : unit} compareAt={compareAt} from={range} />
-        </span>
-        {off > 0 && (
+        {asks ? (
+          <span className="pinfo-price price-ask" data-testid="price-ask">
+            Contact for price
+          </span>
+        ) : (
+          <span className="pinfo-price">
+            <Price
+              price={range || (partly && !variant) ? lowest : unit}
+              compareAt={compareAt}
+              from={range || (partly && !variant)}
+            />
+          </span>
+        )}
+        {partly && !variant && <span className="tag-inline">Some options: contact for price</span>}
+        {!asks && off > 0 && (
           <span className="tag-inline" data-testid="save-badge">
             Save {formatPrice(compareAt - unit)} · {off}% off
           </span>
         )}
       </div>
 
-      <DealBanner deal={product.deal} save={compareAt > unit ? (compareAt - unit) * qty : 0} />
+      <DealBanner
+        deal={product.deal}
+        save={!asks && compareAt > unit ? (compareAt - unit) * qty : 0}
+      />
 
       <VariantPicker
         variants={product.variants}
@@ -244,30 +264,36 @@ export default function ProductInfo({ product, summary }) {
         showError={showError}
       />
 
-      <div className="row between">
-        <QuantityInput
-          value={qty}
-          max={menu ? Math.min(variant?.stock || 10, 20) : variant?.stock || 10}
-          onChange={setQty}
-        />
-        {variant && !menu && (
-          <span className={variant.stock <= 3 ? 'low-stock' : 'muted'}>
-            {variant.stock <= 5 ? `Only ${variant.stock} left` : 'In stock'}
-          </span>
-        )}
-      </div>
+      {asks && <ContactForPrice product={product} variant={variant} />}
 
-      <div className="buybar" ref={buyRef}>
-        <div className="buybar-price">
-          <span className="muted">Total</span>
-          <strong>{formatPrice(unit * qty)}</strong>
+      {!asks && (
+        <div className="row between">
+          <QuantityInput
+            value={qty}
+            max={menu ? Math.min(variant?.stock || 10, 20) : variant?.stock || 10}
+            onChange={setQty}
+          />
+          {variant && !menu && (
+            <span className={variant.stock <= 3 ? 'low-stock' : 'muted'}>
+              {variant.stock <= 5 ? `Only ${variant.stock} left` : 'In stock'}
+            </span>
+          )}
         </div>
-        <Button onClick={add} disabled={soldOut} className="grow">
-          {soldOut ? soldOutText : menu ? 'Add to order' : 'Add to cart'}
-        </Button>
-      </div>
+      )}
 
-      {soldOut && !menu && (
+      {!asks && (
+        <div className="buybar" ref={buyRef}>
+          <div className="buybar-price">
+            <span className="muted">Total</span>
+            <strong>{formatPrice(unit * qty)}</strong>
+          </div>
+          <Button onClick={add} disabled={soldOut} className="grow">
+            {soldOut ? soldOutText : menu ? 'Add to order' : 'Add to cart'}
+          </Button>
+        </div>
+      )}
+
+      {soldOut && !menu && !asks && (
         <div className="soon-box">
           <NotifyForm slug={product.slug} restock />
         </div>
@@ -291,7 +317,7 @@ export default function ProductInfo({ product, summary }) {
 
       <ProductDetails product={product} freeOver={settings.freeShippingOver} />
 
-      {stuck && (
+      {stuck && !asks && (
         <div className="stickybuy" data-testid="sticky-buy">
           {product.images[0] && <img src={product.images[0]} alt="" />}
           <div className="stickybuy-name">

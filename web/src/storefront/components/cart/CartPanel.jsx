@@ -49,6 +49,7 @@ function PanelLine({ item }) {
           <p className="cline-problem" role="alert">
             {problem.reason === 'gone' && 'No longer available.'}
             {problem.reason === 'soon' && 'Not on sale yet.'}
+            {problem.reason === 'quote' && 'Has no price: please contact the store.'}
             {problem.reason === 'low' &&
               (problem.stock === 0 ? (
                 menu ? (

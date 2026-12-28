@@ -9,7 +9,7 @@ import * as restaurant from '../restaurant/index.js';
 export async function priceLines(db, lines, { strict = true } = {}) {
   const ids = [...new Set(lines.map((line) => line.variantId))];
   const rows = await db.all(
-    `SELECT v.id AS variant_id, v.size, v.color, v.extra, v.stock, p.id AS product_id, p.name, COALESCE(v.price, p.price) AS price, COALESCE(v.cost_price, p.cost_price) AS cost_price, p.tax_rate, p.is_active,
+    `SELECT v.id AS variant_id, v.size, v.color, v.extra, v.stock, p.id AS product_id, p.name, COALESCE(v.price, p.price) AS price, COALESCE(v.cost_price, p.cost_price) AS cost_price, p.tax_rate, p.is_active, (p.price_on_request + v.price_on_request) AS on_request,
        CASE WHEN ${UPCOMING_SQL} THEN 1 ELSE 0 END AS upcoming
      FROM product_variants v JOIN products p ON p.id = v.product_id LEFT JOIN product_launch l ON l.product_id = p.id
      WHERE v.id IN (${ids.map(() => '?').join(',')})`,
@@ -35,6 +35,13 @@ export async function priceLines(db, lines, { strict = true } = {}) {
     if (Number(result.upcoming)) {
       if (strict) throw badRequest(`"${result.name}" is not on sale yet`);
       problems.push({ variantId, reason: 'soon' });
+      continue;
+    }
+    // "contact for price": there is no price to charge, whatever the browser sends
+    if (Number(result.on_request)) {
+      if (strict)
+        throw badRequest(`"${result.name}" has no price: please contact the store to buy it`);
+      problems.push({ variantId, reason: 'quote' });
       continue;
     }
     if (strict && result.stock < qty) {

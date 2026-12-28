@@ -38,12 +38,14 @@ export async function buildCatalog(db) {
       filterRepo.listAll(db, { activeOnly: true }),
       db.all(
         `SELECT p.id, p.name, p.slug, p.description, p.price, p.compare_at_price, p.images,
-              p.is_featured, p.created_at, c.slug AS category_slug, c.name AS category_name,
+              p.is_featured, p.price_on_request, p.created_at, c.slug AS category_slug, c.name AS category_name,
               l.product_id AS launch_flag, l.launch_at, l.price_tba AS launch_price_tba, l.teaser AS launch_teaser
        FROM products p JOIN categories c ON c.id = p.category_id LEFT JOIN product_launch l ON l.product_id = p.id
        WHERE p.is_active = 1 AND c.is_active = 1`,
       ),
-      db.all('SELECT id, product_id, size, color, sku, extra, stock, price FROM product_variants'),
+      db.all(
+        'SELECT id, product_id, size, color, sku, extra, stock, price, price_on_request FROM product_variants',
+      ),
       db.all('SELECT product_id, value_id FROM product_filter_values'),
       categoryRepo.list(db, { activeOnly: true }),
       automaticNow(db),
@@ -156,17 +158,32 @@ export async function buildCatalog(db) {
       product.compare_at_price = null;
       continue;
     } // price not announced: nothing to show, sort or filter on
+    // "contact for price": a variant (or the whole product) with no price. Cards and sorting use the variants that do have one.
+    const asks = (variant) => !!product.price_on_request || !!variant.price_on_request;
+    const quoted = product.variants.filter(asks);
+    product.price_on_request =
+      !!product.price_on_request ||
+      (quoted.length > 0 && quoted.length === product.variants.length);
+    product.some_on_request = quoted.length > 0 && !product.price_on_request;
+    if (product.price_on_request) {
+      product.price = null;
+      product.price_max = null;
+      product.compare_at_price = null;
+      continue;
+    }
     if (!product.variants.length) {
       product.price_max = product.price;
       continue;
     }
-    const rows = product.variants.map((variant) => {
-      const regular = variant.price ?? product.price;
-      return {
-        regular,
-        ...bestItemOffer(product.upcoming ? [] : deals, product.id, variant.id, regular),
-      }; // no promotions on products that are not on sale yet
-    });
+    const rows = product.variants
+      .filter((variant) => !asks(variant))
+      .map((variant) => {
+        const regular = variant.price ?? product.price;
+        return {
+          regular,
+          ...bestItemOffer(product.upcoming ? [] : deals, product.id, variant.id, regular),
+        }; // no promotions on products that are not on sale yet
+      });
     const best = rows.reduce((accumulator, row) =>
       row.price < accumulator.price ? row : accumulator,
     );

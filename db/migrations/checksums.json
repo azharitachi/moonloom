@@ -25,5 +25,6 @@
   "0024_restaurant.sql": "8df482e9046d1f0118307cbf7d733df2417e5fd0e6d7049765978af67e3568ee",
   "0025_impersonation.sql": "97f161e0fecfcec9cf3c49bf887977c9eae9d90ff8d982a2e92e9ac2af5fa282",
   "0026_appointments.sql": "362f6db95d818586c9b260704762e22e2567c382a8d0a0c2140ffc13e47f8c5f",
-  "0027_product_archive.sql": "cdf5ba46fc7e37e867bbf55d5bebfc54bdf67dd8e9fe565c44d28950a3484b48"
+  "0027_product_archive.sql": "cdf5ba46fc7e37e867bbf55d5bebfc54bdf67dd8e9fe565c44d28950a3484b48",
+  "0028_price_on_request.sql": "4bdeb3eb41aaea90896ccdf3a19edc5e6b0cb8a1f96da2b448aa0ce536826af9"
 }

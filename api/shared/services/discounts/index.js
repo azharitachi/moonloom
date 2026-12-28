@@ -29,7 +29,7 @@ async function loadProductsFor(db, ids) {
   const marks = ids.map(() => '?').join(',');
   const [products, variants] = await Promise.all([
     db.all(
-      `SELECT p.id, p.name, p.slug, p.price, p.images FROM products p LEFT JOIN product_launch l ON l.product_id = p.id WHERE p.is_active = 1 AND NOT ${UPCOMING_SQL} AND p.id IN (${marks})`,
+      `SELECT p.id, p.name, p.slug, p.price, p.images FROM products p LEFT JOIN product_launch l ON l.product_id = p.id WHERE p.is_active = 1 AND p.price_on_request = 0 AND NOT ${UPCOMING_SQL} AND p.id IN (${marks})`,
       [nowIso(), ...ids],
     ),
     db.all(

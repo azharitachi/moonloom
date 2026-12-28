@@ -2,6 +2,11 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.30.6
+
+- Contact for price: a product, or only some of its sizes and colours, can be shown without a price. In the product form, switch on "Ask customers to contact you for the price" (or tick "Contact for price" on a variant). Shoppers see "Contact for price" instead of a price, cannot add it to the cart (checkout refuses it too), and find WhatsApp, a phone call and a message to the store on the product page, whichever the store has set up. A message arrives in Messages with the product named in the subject.
+- Products on request are left out of promotions, bundles, the till and bulk price updates, sort last when shoppers sort by price, and never show as sold out.
+
 ## 1.30.5
 
 - Shop on a phone: the All / Available now / Coming soon switch is now a slim row of tabs with an underline under the chosen one, instead of a tall grey box of three buttons. It takes less room, reads as a switch between views, and sits clearly apart from the filter bar below it.

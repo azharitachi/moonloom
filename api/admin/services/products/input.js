@@ -9,7 +9,12 @@ import { cleanProductRate } from '../../../shared/services/tax/index.js';
 import { extraFromInput, extraSignature } from '../../../shared/lib/options.js';
 import { VIDEO_HELP, videoSource } from '../../../shared/lib/video.js';
 
-function parseVariants(list, basePrice, extraKeys, { stock, sku, barcode, maxVariants } = {}) {
+function parseVariants(
+  list,
+  basePrice,
+  extraKeys,
+  { stock, sku, barcode, maxVariants, ask = false } = {},
+) {
   if (list != null && !Array.isArray(list)) throw badRequest('Variants must be a list');
   // no variants sent: a plain product, stored as one "Standard" variant so stock, cart and orders work the same
   if (!list || !list.length) list = [{ stock: stock ?? 0, sku: sku ?? null, barcode }];
@@ -30,8 +35,10 @@ function parseVariants(list, basePrice, extraKeys, { stock, sku, barcode, maxVar
       barcode: normalizeBarcode(item.barcode),
       stock: validate.int(item.stock, 'Stock', { max: limits.stock }),
       // blank = same as the product price
+      // "contact for price" on this variant: it has no price of its own (a whole product on request needs none either)
+      price_on_request: validate.flag(item.price_on_request) ? 1 : 0,
       price:
-        item.price === '' || item.price == null
+        ask || validate.flag(item.price_on_request) || item.price === '' || item.price == null
           ? null
           : validate.money(item.price, 'Variant price'),
       cost_price:
@@ -54,10 +61,12 @@ function parseVariants(list, basePrice, extraKeys, { stock, sku, barcode, maxVar
 export function parseProduct(body, { extraKeys = null, maxVariants = limits.maxVariants } = {}) {
   const launch = parseLaunch(body);
   const tba = !!launch?.price_tba;
-  // an upcoming product whose price is "to be announced" has no price yet: it is saved as 0 and never shown or sold
-  const price = tba ? 0 : validate.money(body.price, 'Price');
+  // "contact for price": the shopper is asked to contact the store. Like a price still to be announced, it is saved as 0 and never shown
+  // or charged; unlike it, the product is on sale and shoppers can enquire about it.
+  const ask = !tba && validate.flag(body.price_on_request);
+  const price = tba || ask ? 0 : validate.money(body.price, 'Price');
   const compare =
-    !tba && body.compare_at_price
+    !tba && !ask && body.compare_at_price
       ? validate.money(body.compare_at_price, 'Price before discount', { min: 0 })
       : null;
   const images = Array.isArray(body.images)
@@ -78,6 +87,7 @@ export function parseProduct(body, { extraKeys = null, maxVariants = limits.maxV
         required: false,
       }) || null,
     price,
+    price_on_request: ask ? 1 : 0,
     compare_at_price: compare && compare > price ? compare : null,
     launch,
     cost_price:
@@ -104,7 +114,7 @@ export function parseProduct(body, { extraKeys = null, maxVariants = limits.maxV
         : body.variants,
       price,
       extraKeys,
-      { stock: body.stock, sku: body.sku, barcode: body.barcode, maxVariants },
+      { stock: body.stock, sku: body.sku, barcode: body.barcode, maxVariants, ask },
     ),
   };
 }

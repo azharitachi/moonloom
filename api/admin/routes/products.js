@@ -55,12 +55,12 @@ app.get('/', async (context) => {
 const priceRows = async (db) => {
   const [prods, vars] = await Promise.all([
     db.all(
-      `SELECT p.id, p.name, p.price, p.compare_at_price, p.cost_price, p.is_active, c.name AS category,
+      `SELECT p.id, p.name, p.price, p.compare_at_price, p.cost_price, p.is_active, p.price_on_request, c.name AS category,
          (SELECT 1 FROM product_launch l WHERE l.product_id = p.id AND l.price_tba = 1) AS tba
        FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.archived_at IS NULL ORDER BY lower(p.name), p.id`,
     ),
     db.all(
-      'SELECT id, product_id, size, color, price, cost_price FROM product_variants ORDER BY color, size',
+      'SELECT id, product_id, size, color, price, cost_price, price_on_request FROM product_variants ORDER BY color, size',
     ),
   ]);
   const byProduct = new Map();
@@ -82,6 +82,7 @@ const priceRows = async (db) => {
       compare_at_price: prod.compare_at_price ?? null,
       cost_price: prod.cost_price ?? null,
       tba: !!prod.tba,
+      ask: !!prod.price_on_request,
     };
     // a product with one plain variant (no size or colour) has nothing to price separately
     const part = (item) => (item && item !== 'Standard' ? item : '');
@@ -101,6 +102,7 @@ const priceRows = async (db) => {
         compare_at_price: null,
         cost_price: item.cost_price ?? null,
         tba: !!prod.tba,
+        ask: !!prod.price_on_request || !!item.price_on_request,
       })),
     ];
   });

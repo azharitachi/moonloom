@@ -4,7 +4,7 @@ import { newId, nowIso } from '../../lib/ids.js';
 import { UPCOMING_SQL } from '../products/launch.js';
 import { cleanText, sum } from './shared.js';
 import { parseDiscount, parseLines } from './cart.js';
-import { ITEM_SQL, mapItem } from './items.js';
+import { ITEM_SQL, PRICED, mapItem } from './items.js';
 
 // ---- held carts ---------------------------------------------------------------------------------------------------------------------------
 export async function listHolds(db, cashier) {
@@ -78,7 +78,7 @@ export async function resumeHold(db, cashier, id) {
   const ids = (cart.items || []).map((item) => item.variantId);
   const rows = ids.length
     ? await db.all(
-        `${ITEM_SQL} WHERE v.id IN (${ids.map(() => '?').join(',')}) AND p.is_active = 1 AND NOT ${UPCOMING_SQL}`,
+        `${ITEM_SQL} WHERE v.id IN (${ids.map(() => '?').join(',')}) AND p.is_active = 1 AND NOT ${UPCOMING_SQL} AND ${PRICED}`,
         [cashier.branch.id, ...ids, nowIso()],
       )
     : [];

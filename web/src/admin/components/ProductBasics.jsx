@@ -1,6 +1,7 @@
 import Field from '../../shared/components/ui/Field.jsx';
 import { useSettings } from '../../shared/hooks/useSettings.js';
 import Select from '../../shared/components/ui/Select.jsx';
+import Switch from '../../shared/components/ui/Switch.jsx';
 import Lock from './Lock.jsx';
 import QuickCategory from './QuickCategory.jsx';
 import FormSection from '../../shared/components/ui/FormSection.jsx';
@@ -83,38 +84,61 @@ export default function ProductBasics({ form, set, categories, onCategoryCreated
             when you set one.
           </p>
         ) : (
-          <div className="row-2">
-            <Field
-              label="Selling price"
-              max={limits.price}
-              prefix="Rs."
-              type="number"
-              inputMode="numeric"
-              min="1"
-              required
-              value={form.price}
-              onChange={(event) => set({ price: event.target.value })}
-              hint="What the customer pays for one item."
-              example="2499"
-            />
-            <Field
-              label="Price before discount"
-              max={limits.price}
-              prefix="Rs."
-              optional
-              type="number"
-              inputMode="numeric"
-              min="0"
-              value={form.compare_at_price || ''}
-              onChange={(event) => set({ compare_at_price: event.target.value })}
-              hint={
-                off
-                  ? `Shoppers will see a strike-through price and a ${off}% off badge.`
-                  : 'Higher than the selling price. Shows a strike-through and a “% off” badge.'
-              }
-              example="3499"
-            />
-          </div>
+          <>
+            <div className="asec-row">
+              <span>
+                <b>Ask customers to contact you for the price</b>
+                <small>
+                  No price is shown. Shoppers can still see the product and message, call or
+                  WhatsApp you about it. It cannot be added to the cart.
+                </small>
+              </span>
+              <Switch
+                label="Contact for price"
+                checked={!!form.price_on_request}
+                onChange={(value) => set({ price_on_request: value })}
+              />
+            </div>
+            {form.price_on_request ? (
+              <p className="muted">
+                Customers see “Contact for price” instead of a price. Turn this off to set a selling
+                price.
+              </p>
+            ) : (
+              <div className="row-2">
+                <Field
+                  label="Selling price"
+                  max={limits.price}
+                  prefix="Rs."
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  required
+                  value={form.price}
+                  onChange={(event) => set({ price: event.target.value })}
+                  hint="What the customer pays for one item."
+                  example="2499"
+                />
+                <Field
+                  label="Price before discount"
+                  max={limits.price}
+                  prefix="Rs."
+                  optional
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  value={form.compare_at_price || ''}
+                  onChange={(event) => set({ compare_at_price: event.target.value })}
+                  hint={
+                    off
+                      ? `Shoppers will see a strike-through price and a ${off}% off badge.`
+                      : 'Higher than the selling price. Shows a strike-through and a “% off” badge.'
+                  }
+                  example="3499"
+                />
+              </div>
+            )}
+          </>
         )}
         <div className="row-2">
           <Field
@@ -130,7 +154,9 @@ export default function ProductBasics({ form, set, categories, onCategoryCreated
             hint="What one item costs you (buying or making it). Only you see this. Used to work out your profit."
             example="1500"
           />
-          <ProfitNote price={price} cost={form.cost_price} tax={taxInside} />
+          {!form.price_on_request && (
+            <ProfitNote price={price} cost={form.cost_price} tax={taxInside} />
+          )}
         </div>
       </Lock>
       {taxCfg && (

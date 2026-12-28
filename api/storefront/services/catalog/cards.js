@@ -46,6 +46,8 @@ export function toCard(product, colorSwatches) {
     upcoming: !!product.upcoming,
     launch_at: product.launch_at || null,
     price_tba: !!product.price_tba,
+    price_on_request: !!product.price_on_request,
+    some_on_request: !!product.some_on_request,
     is_featured: product.is_featured,
     rating: product.rating || 0,
     review_count: product.review_count || 0,

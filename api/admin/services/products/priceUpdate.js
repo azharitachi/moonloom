@@ -64,6 +64,13 @@ export function planPrices(rows, changes) {
       });
       continue;
     }
+    if (row.ask) {
+      errors.push({
+        name: who,
+        message: 'It is set to "contact for price". Give it a price in the product page first.',
+      });
+      continue;
+    }
     const isVariant = !!row.variant_id;
     const product = productOf.get(row.id) || row;
     const next = {};

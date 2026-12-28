@@ -14,6 +14,9 @@ export const ITEM_SQL = `SELECT v.id AS variant_id, p.id AS product_id, p.name, 
   LEFT JOIN branch_stock s ON s.variant_id = v.id AND s.branch_id = ?
   LEFT JOIN product_launch l ON l.product_id = p.id`;
 
+// a product with no price ("contact for price") cannot be rung up at the till
+export const PRICED = 'p.price_on_request = 0 AND v.price_on_request = 0';
+
 export const mapItem = ({ images, ...variant }) => {
   let img = null;
   try {
@@ -42,7 +45,7 @@ export async function searchItems(
   const lim = Math.min(60, Math.max(1, Number(limit) || 24));
   const pg = Math.min(500, Math.max(0, Math.floor(Number(page)) || 0));
   // the till lists only what this branch has: a product is shown when at least one of its variants is in stock here
-  const where = ['p.is_active = 1', `NOT ${UPCOMING_SQL}`, HELD_HERE];
+  const where = ['p.is_active = 1', `NOT ${UPCOMING_SQL}`, PRICED, HELD_HERE];
   const params = [nowIso(), branchId];
   if (term) {
     where.push(
@@ -85,7 +88,7 @@ export async function itemByBarcode(db, branchId, code) {
   const hit = await findByBarcode(db, code);
   if (!hit) throw notFound('No item has this barcode');
   const row = await db.first(
-    `${ITEM_SQL} WHERE v.id = ? AND p.is_active = 1 AND NOT ${UPCOMING_SQL}`,
+    `${ITEM_SQL} WHERE v.id = ? AND p.is_active = 1 AND NOT ${UPCOMING_SQL} AND ${PRICED}`,
     [branchId, hit.variant_id, nowIso()],
   );
   if (!row) throw notFound('No item has this barcode');

@@ -25,6 +25,7 @@ export function mapProduct(row, { cost = false } = {}) {
     is_active: !!row.is_active,
     archived_at: row.archived_at || null,
     is_featured: !!row.is_featured,
+    price_on_request: !!row.price_on_request,
     launch:
       flag == null
         ? null

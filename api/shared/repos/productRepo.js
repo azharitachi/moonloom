@@ -73,7 +73,7 @@ export async function create(db, data) {
   await db.batch([
     [
       `INSERT INTO products (id, category_id, name, slug, description, price, compare_at_price,
-         cost_price, images, video_url, is_active, is_featured, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         cost_price, images, video_url, is_active, is_featured, created_at, price_on_request) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         data.category_id,
@@ -88,6 +88,7 @@ export async function create(db, data) {
         data.is_active,
         data.is_featured,
         nowIso(),
+        data.price_on_request ? 1 : 0,
       ],
     ],
     ...variants.syncStatements(id, data.variants, { keepStock }),
@@ -120,7 +121,7 @@ export async function update(db, id, data) {
   await db.batch([
     [
       `UPDATE products SET category_id = ?, name = ?, slug = ?, description = ?, price = ?,
-         compare_at_price = ?, cost_price = ?, images = ?, video_url = ?, is_active = ?, is_featured = ?,
+         compare_at_price = ?, cost_price = ?, images = ?, video_url = ?, is_active = ?, is_featured = ?, price_on_request = ?,
          archived_at = CASE WHEN ? = 1 THEN NULL ELSE archived_at END WHERE id = ?`,
       [
         data.category_id,
@@ -134,6 +135,7 @@ export async function update(db, id, data) {
         data.video_url || null,
         data.is_active,
         data.is_featured,
+        data.price_on_request ? 1 : 0,
         data.is_active ? 1 : 0, // showing a product again takes it out of the archive
         id,
       ],

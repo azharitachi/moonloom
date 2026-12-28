@@ -2128,3 +2128,18 @@ html[data-area='admin'] .select-option:focus-visible {
   background: var(--surface, #fff);
   color: inherit;
 }
+
+.vprice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.vask {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--muted, #6b6372);
+  cursor: pointer;
+}

@@ -63,6 +63,31 @@ export function shopperView(product, now = nowIso()) {
     price_tba: upcoming && !!launch.price_tba,
   };
   delete out.launch;
+  // "contact for price": a variant (or the whole product) has no price to show. It is on sale only as an enquiry.
+  const asks = (variant) => !!out.price_on_request || !!variant.price_on_request;
+  if (out.variants?.some(asks) || out.price_on_request) {
+    out.variants = out.variants.map((variant) =>
+      asks(variant)
+        ? {
+            ...variant,
+            price: null,
+            sale_price: null,
+            regular_price: null,
+            price_on_request: true,
+            stock: Math.max(1, variant.stock), // nothing is counted or sold: it must not look sold out
+          }
+        : variant,
+    );
+    out.price_on_request =
+      !!out.price_on_request || out.variants.every((variant) => variant.price_on_request);
+    if (out.price_on_request) {
+      out.price = null;
+      out.compare_at_price = null;
+      out.deal = null;
+      out.bundles = [];
+      out.total_stock = Math.max(1, out.total_stock || 0);
+    }
+  }
   if (upcoming) {
     out.total_stock = 0;
     if (out.price_tba) {
