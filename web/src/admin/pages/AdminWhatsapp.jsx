@@ -5,7 +5,7 @@ import Badge from '../components/ui/Badge.jsx';
 import Button from '../../shared/components/ui/Button.jsx';
 import Callout from '../../shared/components/ui/Callout.jsx';
 import Field from '../../shared/components/ui/Field.jsx';
-import FormSection from '../../shared/components/ui/FormSection.jsx';
+import FormSection, { MoreDetails, withDetails } from '../../shared/components/ui/FormSection.jsx';
 import StatCard from '../../shared/components/ui/StatCard.jsx';
 import Switch from '../../shared/components/ui/Switch.jsx';
 import { ErrorMessage, FormSkeleton } from '../../shared/components/ui/Feedback.jsx';
@@ -34,7 +34,7 @@ const KIND = {
   adjust: 'Adjusted',
 };
 
-export default function AdminWhatsapp() {
+function AdminWhatsapp() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [phone, setPhone] = useState('');
@@ -156,8 +156,11 @@ export default function AdminWhatsapp() {
             </div>
           </FormSection>
 
+          <MoreDetails hint="Optional. Tools and history." />
           <FormSection
+            optional
             title="Send a test"
+            summary="Send yourself a sample message"
             description="Sends a sample order confirmation to a WhatsApp number. It uses one credit."
           >
             <div className="wa-test">
@@ -176,7 +179,9 @@ export default function AdminWhatsapp() {
           </FormSection>
 
           <FormSection
+            optional
             title="Recent messages"
+            summary={data.messages?.length ? `${data.messages.length} recent` : 'None yet'}
             description="The latest 30. A failed message gives its credit back."
           >
             {data.messages.length ? (
@@ -204,7 +209,12 @@ export default function AdminWhatsapp() {
             )}
           </FormSection>
 
-          <FormSection title="Credit history" description="Every time credits were added or used.">
+          <FormSection
+            optional
+            title="Credit history"
+            summary="Every time credits were added or used"
+            description="Every time credits were added or used."
+          >
             {data.ledger.length ? (
               <div className="wa-list" data-testid="wa-ledger">
                 {data.ledger.map((item) => (
@@ -231,3 +241,5 @@ export default function AdminWhatsapp() {
     </div>
   );
 }
+
+export default withDetails(AdminWhatsapp);

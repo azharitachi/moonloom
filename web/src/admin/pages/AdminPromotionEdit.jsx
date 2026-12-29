@@ -5,7 +5,11 @@ import PageHeader from '../../shared/components/ui/PageHeader.jsx';
 import ItemsEditor from '../components/promo/ItemsEditor.jsx';
 import Callout from '../../shared/components/ui/Callout.jsx';
 import { useConfirm } from '../../shared/components/ui/Confirm.jsx';
-import FormSection from '../../shared/components/ui/FormSection.jsx';
+import FormSection, {
+  DetailsProvider,
+  MoreDetails,
+  useDetails,
+} from '../../shared/components/ui/FormSection.jsx';
 import SaveBar from '../../shared/components/ui/SaveBar.jsx';
 import Button from '../../shared/components/ui/Button.jsx';
 import { ErrorMessage, Skeleton } from '../../shared/components/ui/Feedback.jsx';
@@ -67,6 +71,15 @@ function example(discount) {
 }
 
 function Form({ initial, id }) {
+  return (
+    <DetailsProvider>
+      <FormBody initial={initial} id={id} />
+    </DetailsProvider>
+  );
+}
+
+function FormBody({ initial, id }) {
+  const { reveal } = useDetails();
   const nav = useNavigate();
   const toast = useToast();
   const confirm = useConfirm();
@@ -129,6 +142,7 @@ function Form({ initial, id }) {
       nav('/admin/promotions');
     } catch (error) {
       setErr(error.message);
+      reveal(); // the problem may be in a folded card
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setBusy(false);
@@ -170,7 +184,7 @@ function Form({ initial, id }) {
         </div>
       </FormSection>
 
-      <FormSection title="Details" description="Shoppers see the name and badge on the store.">
+      <FormSection title="Name" description="Shoppers see this on the store.">
         <Field
           label="Name"
           maxLength={limits.promoName}
@@ -178,29 +192,6 @@ function Form({ initial, id }) {
           value={file.name}
           onChange={(event) => set({ name: event.target.value })}
           example="Eid Sale, Winter Bundle"
-        />
-        <Field
-          label="Short note"
-          maxLength={limits.promoNote}
-          optional
-          hint="One line shown on the product page and Deals page."
-          value={file.description}
-          onChange={(event) => set({ description: event.target.value })}
-        />
-        <Field
-          label="Badge"
-          optional
-          hint="Tiny label on product cards."
-          value={file.badge}
-          maxLength={20}
-          onChange={(event) => set({ badge: event.target.value })}
-          example="EID SALE"
-        />
-        <VideoField
-          label="Video"
-          value={file.video_url || ''}
-          onChange={(value) => set({ video_url: value })}
-          hint="Optional. Shown with the offer on the Offers page. Upload a short clip (up to 25 MB), or paste a YouTube or Vimeo link."
         />
       </FormSection>
 
@@ -254,8 +245,53 @@ function Form({ initial, id }) {
         )}
       </FormSection>
 
+      <MoreDetails hint="Optional. Nothing here is needed to save the promotion." />
       <FormSection
+        optional
+        title="Shop display"
+        summary={
+          [
+            file.description && 'Short note',
+            file.badge && `Badge “${file.badge}”`,
+            file.video_url && 'Video',
+          ]
+            .filter(Boolean)
+            .join(' · ') || 'Short note, badge, video'
+        }
+        description="How the offer looks to shoppers."
+      >
+        <Field
+          label="Short note"
+          maxLength={limits.promoNote}
+          optional
+          hint="One line shown on the product page and Deals page."
+          value={file.description}
+          onChange={(event) => set({ description: event.target.value })}
+        />
+        <Field
+          label="Badge"
+          optional
+          hint="Tiny label on product cards."
+          value={file.badge}
+          maxLength={20}
+          onChange={(event) => set({ badge: event.target.value })}
+          example="EID SALE"
+        />
+        <VideoField
+          label="Video"
+          value={file.video_url || ''}
+          onChange={(value) => set({ video_url: value })}
+          hint="Optional. Shown with the offer on the Offers page. Upload a short clip (up to 25 MB), or paste a YouTube or Vimeo link."
+        />
+      </FormSection>
+      <FormSection
+        optional
         title="Schedule"
+        summary={
+          file.starts_at || file.ends_at
+            ? `${file.starts_at ? file.starts_at.replace('T', ' ') : 'Now'} to ${file.ends_at ? file.ends_at.replace('T', ' ') : 'until switched off'}`
+            : 'Always on'
+        }
         description="Leave both empty to keep it on until you switch it off."
       >
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -296,7 +332,9 @@ function Form({ initial, id }) {
       </FormSection>
 
       <FormSection
+        optional
         title="Promo code"
+        summary={file.code ? `Code ${file.code}` : 'No code: applies automatically'}
         description="Optional. With a code, the offer applies only when the shopper types it at checkout."
       >
         <Field
@@ -324,7 +362,7 @@ function Form({ initial, id }) {
         />
       </FormSection>
 
-      <FormSection title="Visibility">
+      <FormSection optional title="Visibility" summary={file.is_active ? 'Active' : 'Paused'}>
         <label className="row between">
           <span>
             <strong>Active</strong>

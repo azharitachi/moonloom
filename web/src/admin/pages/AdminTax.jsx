@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { adminApi } from '../api/adminApi.js';
 import PageHeader from '../../shared/components/ui/PageHeader.jsx';
 import Callout from '../../shared/components/ui/Callout.jsx';
-import FormSection from '../../shared/components/ui/FormSection.jsx';
+import FormSection, { MoreDetails, withDetails } from '../../shared/components/ui/FormSection.jsx';
 import SaveBar from '../../shared/components/ui/SaveBar.jsx';
 import Button from '../../shared/components/ui/Button.jsx';
 import Field from '../../shared/components/ui/Field.jsx';
@@ -22,7 +22,7 @@ const pick = (data) => ({
 
 // Federal or provincial sales tax: the rate, how prices carry it and the registration shown on receipts.
 // Which tax (and which province) the store charges was chosen when it was set up.
-export default function AdminTax() {
+function AdminTax() {
   const [data, setData] = useState(null);
   const [form, setForm] = useState(null);
   const [saved, setSaved] = useState(null);
@@ -161,8 +161,11 @@ export default function AdminTax() {
           />
         </div>
       </FormSection>
+      <MoreDetails hint="Optional. Tax works without these." />
       <FormSection
+        optional
         title="Receipts"
+        summary={form.registrationNo ? `Registration ${form.registrationNo}` : 'Not set'}
         description="Shown at the top of till receipts, so customers can see you are registered."
       >
         <Field
@@ -183,3 +186,5 @@ export default function AdminTax() {
     </div>
   );
 }
+
+export default withDetails(AdminTax);

@@ -31,17 +31,12 @@ function ProfitNote({ price, cost, tax = 0 }) {
 }
 
 // lock: { details, prices } = parts the signed-in staff member may not change
+// What is needed to save a product: its name, where it belongs, and what it costs the customer.
 export default function ProductBasics({ form, set, categories, onCategoryCreated, lock = {} }) {
-  const taxCfg = useSettings().tax;
-  const price = Number(form.price) || 0;
-  const rate = form.tax_rate === '' || form.tax_rate == null ? taxCfg?.rate : Number(form.tax_rate);
-  const taxInside = taxCfg?.includes && rate > 0 ? Math.round((price * rate) / (100 + rate)) : 0;
-  const was = Number(form.compare_at_price) || 0;
-  const off = was > price && price > 0 ? Math.round((1 - price / was) * 100) : 0;
   return (
     <FormSection
       title="Basics"
-      description="What shoppers read first. A clear name and a fair price do most of the selling."
+      description="What is needed to create the product. A clear name and a fair price do most of the selling."
     >
       <Lock locked={lock.details}>
         <Field
@@ -105,40 +100,66 @@ export default function ProductBasics({ form, set, categories, onCategoryCreated
                 price.
               </p>
             ) : (
-              <div className="row-2">
-                <Field
-                  label="Selling price"
-                  max={limits.price}
-                  prefix="Rs."
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  required
-                  value={form.price}
-                  onChange={(event) => set({ price: event.target.value })}
-                  hint="What the customer pays for one item."
-                  example="2499"
-                />
-                <Field
-                  label="Price before discount"
-                  max={limits.price}
-                  prefix="Rs."
-                  optional
-                  type="number"
-                  inputMode="numeric"
-                  min="0"
-                  value={form.compare_at_price || ''}
-                  onChange={(event) => set({ compare_at_price: event.target.value })}
-                  hint={
-                    off
-                      ? `Shoppers will see a strike-through price and a ${off}% off badge.`
-                      : 'Higher than the selling price. Shows a strike-through and a “% off” badge.'
-                  }
-                  example="3499"
-                />
-              </div>
+              <Field
+                label="Selling price"
+                max={limits.price}
+                prefix="Rs."
+                type="number"
+                inputMode="numeric"
+                min="1"
+                required
+                value={form.price}
+                onChange={(event) => set({ price: event.target.value })}
+                hint="What the customer pays for one item."
+                example="2499"
+              />
             )}
           </>
+        )}
+      </Lock>
+    </FormSection>
+  );
+}
+
+// Folded cards: nothing here is needed to save the product.
+export function PricingDetails({ form, set, lock = {} }) {
+  const taxCfg = useSettings().tax;
+  const price = Number(form.price) || 0;
+  const rate = form.tax_rate === '' || form.tax_rate == null ? taxCfg?.rate : Number(form.tax_rate);
+  const taxInside = taxCfg?.includes && rate > 0 ? Math.round((price * rate) / (100 + rate)) : 0;
+  const was = Number(form.compare_at_price) || 0;
+  const off = was > price && price > 0 ? Math.round((1 - price / was) * 100) : 0;
+  const parts = [
+    !form.price_on_request && was ? `Was ${formatPrice(was)}` : '',
+    form.cost_price !== '' && form.cost_price != null ? 'Purchase price set' : '',
+    taxCfg && form.tax_rate !== '' && form.tax_rate != null ? `Tax ${form.tax_rate}%` : '',
+  ].filter(Boolean);
+  return (
+    <FormSection
+      optional
+      title="Pricing details"
+      summary={parts.length ? parts.join(' · ') : 'Price before discount, purchase price, tax'}
+      description="Show a discount, see your profit, and set a tax rate for this product."
+    >
+      <Lock locked={lock.prices}>
+        {!form.price_on_request && (
+          <Field
+            label="Price before discount"
+            max={limits.price}
+            prefix="Rs."
+            optional
+            type="number"
+            inputMode="numeric"
+            min="0"
+            value={form.compare_at_price || ''}
+            onChange={(event) => set({ compare_at_price: event.target.value })}
+            hint={
+              off
+                ? `Shoppers will see a strike-through price and a ${off}% off badge.`
+                : 'Higher than the selling price. Shows a strike-through and a “% off” badge.'
+            }
+            example="3499"
+          />
         )}
         <div className="row-2">
           <Field
@@ -177,6 +198,19 @@ export default function ProductBasics({ form, set, categories, onCategoryCreated
           />
         </Lock>
       )}
+    </FormSection>
+  );
+}
+
+export function DescriptionCard({ form, set, lock = {} }) {
+  const text = (form.description || '').trim();
+  return (
+    <FormSection
+      optional
+      title="Description"
+      summary={text ? `${text.length} characters` : 'Not written yet'}
+      description="What a customer would ask before buying."
+    >
       <Lock locked={lock.details}>
         <Field
           label="Description"

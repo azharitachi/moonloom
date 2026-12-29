@@ -53,7 +53,9 @@ export default function ProductLaunch({ form, set, productId }) {
 
   return (
     <FormSection
+      optional
       title="Coming soon"
+      summary={form.upcoming ? 'On: not on sale yet' : 'Off'}
       description="Announce a product before it can be bought. Shoppers see it, but cannot add it to the cart until it launches."
     >
       <div className="asec-row">

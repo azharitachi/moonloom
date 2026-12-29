@@ -6,7 +6,7 @@ import Button from '../../shared/components/ui/Button.jsx';
 import Callout from '../../shared/components/ui/Callout.jsx';
 import Chip from '../../shared/components/ui/Chip.jsx';
 import Field from '../../shared/components/ui/Field.jsx';
-import FormSection from '../../shared/components/ui/FormSection.jsx';
+import FormSection, { MoreDetails, withDetails } from '../../shared/components/ui/FormSection.jsx';
 import SaveBar from '../../shared/components/ui/SaveBar.jsx';
 import Segmented from '../../shared/components/ui/Segmented.jsx';
 import Select from '../../shared/components/ui/Select.jsx';
@@ -69,7 +69,7 @@ function clockIn(timezone, plusMinutes = 0) {
   }
 }
 
-export default function AdminSlots() {
+function AdminSlots() {
   const [cfg, setCfg] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -284,8 +284,15 @@ function Setup({ initial, onSaved }) {
         </p>
       </FormSection>
 
+      <MoreDetails hint="Optional. Booking works without these." />
       <FormSection
+        optional
         title="Days off"
+        summary={
+          cfg.closed?.length
+            ? `${cfg.closed.length} day${cfg.closed.length === 1 ? '' : 's'} off`
+            : 'None'
+        }
         description="Holidays and other days with no slots. Shoppers cannot book these dates."
       >
         <div className="row" style={{ gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
@@ -590,3 +597,5 @@ function Bookings() {
     </div>
   );
 }
+
+export default withDetails(AdminSlots);

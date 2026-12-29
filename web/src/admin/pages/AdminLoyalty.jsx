@@ -4,7 +4,7 @@ import DataTable from '../components/DataTable.jsx';
 import PageHeader from '../../shared/components/ui/PageHeader.jsx';
 import Badge from '../components/ui/Badge.jsx';
 import Callout from '../../shared/components/ui/Callout.jsx';
-import FormSection from '../../shared/components/ui/FormSection.jsx';
+import FormSection, { MoreDetails, withDetails } from '../../shared/components/ui/FormSection.jsx';
 import SaveBar from '../../shared/components/ui/SaveBar.jsx';
 import Toolbar from '../components/ui/Toolbar.jsx';
 import Button from '../../shared/components/ui/Button.jsx';
@@ -51,7 +51,7 @@ export default function AdminLoyalty() {
   );
 }
 
-function Rules() {
+function RulesBody() {
   const [cfg, setCfg] = useState(null);
   const [saved, setSaved] = useState(null);
   const [error, setError] = useState('');
@@ -122,8 +122,15 @@ function Rules() {
           </p>
         )}
       </FormSection>
+      <MoreDetails hint="Optional. Points work without these." />
       <FormSection
+        optional
         title="Spending"
+        summary={
+          cfg.redeem_points
+            ? `${cfg.redeem_points} points = ${formatPrice(cfg.redeem_value)}`
+            : 'Not set'
+        }
         description="Points work like a discount at the website checkout and at the till."
       >
         <div className="row" style={{ gap: 12, alignItems: 'end', flexWrap: 'wrap' }}>
@@ -169,7 +176,13 @@ function Rules() {
         </div>
       </FormSection>
       <FormSection
+        optional
         title="Expiry"
+        summary={
+          Number(cfg.expire_months) > 0
+            ? `After ${cfg.expire_months} months`
+            : 'Points never expire'
+        }
         description="Points disappear when a customer has not bought anything for this long. Leave at 0 to keep points forever."
       >
         <Field
@@ -192,6 +205,8 @@ function Rules() {
     </div>
   );
 }
+
+const Rules = withDetails(RulesBody);
 
 function Members() {
   const [query, setQuery] = useState('');

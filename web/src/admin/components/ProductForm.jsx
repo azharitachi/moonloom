@@ -5,10 +5,14 @@ import Switch from '../../shared/components/ui/Switch.jsx';
 import AttributePickers from './AttributePickers.jsx';
 import ImageEditor from './ImageEditor.jsx';
 import VideoField from './VideoField.jsx';
-import ProductBasics from './ProductBasics.jsx';
+import ProductBasics, { DescriptionCard, PricingDetails } from './ProductBasics.jsx';
 import ProductLaunch from './ProductLaunch.jsx';
 import Callout from '../../shared/components/ui/Callout.jsx';
-import FormSection from '../../shared/components/ui/FormSection.jsx';
+import FormSection, {
+  DetailsProvider,
+  MoreDetails,
+  useDetails,
+} from '../../shared/components/ui/FormSection.jsx';
 import SaveBar from '../../shared/components/ui/SaveBar.jsx';
 import Lock from './Lock.jsx';
 import { useAccess } from '../hooks/useAccess.jsx';
@@ -60,7 +64,16 @@ const allowed = (can) =>
     .map(([, label]) => label)
     .join(', ') || 'nothing here';
 
-export default function ProductForm({
+// Required first (name, category, price, stock), then "more details" folded below it.
+export default function ProductForm(props) {
+  return (
+    <DetailsProvider>
+      <ProductFormBody {...props} />
+    </DetailsProvider>
+  );
+}
+
+function ProductFormBody({
   initial,
   defaults,
   categories,
@@ -89,6 +102,7 @@ export default function ProductForm({
   }));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const { reveal } = useDetails();
   // staff may be allowed to change only some parts of a product; the rest is shown but locked (the server checks too)
   const { can, owner } = useAccess();
   const locks = initial
@@ -201,6 +215,7 @@ export default function ProductForm({
       if (another) setBusy(false);
     } catch (err) {
       setError(err.message);
+      reveal(); // the problem may be in a folded card
       setBusy(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -221,25 +236,6 @@ export default function ProductForm({
         onCategoryCreated={onCategoryCreated}
         lock={locks}
       />
-      <Lock locked={locks.details}>
-        <FormSection
-          title="Photos"
-          description="Shoppers buy what they can see. The first photo is the cover shown on cards and in search."
-        >
-          <ImageEditor images={form.images} onChange={(images) => set({ images })} />
-        </FormSection>
-        <FormSection
-          title="Video"
-          description="Optional. A short demo or unboxing shown under the photos. For anything longer than half a minute, paste a YouTube or Vimeo link."
-        >
-          <VideoField
-            label="Product video"
-            value={form.video_url || ''}
-            onChange={(value) => set({ video_url: value })}
-          />
-        </FormSection>
-      </Lock>
-
       <Lock locked={locks.variants}>
         <FormSection
           title={
@@ -364,9 +360,42 @@ export default function ProductForm({
         </FormSection>
       </Lock>
 
+      <MoreDetails />
+      <PricingDetails form={form} set={set} lock={locks} />
+      <DescriptionCard form={form} set={set} lock={locks} />
+
       <Lock locked={locks.details}>
         <FormSection
+          optional
+          title="Photos"
+          summary={
+            form.images?.length
+              ? `${form.images.length} photo${form.images.length === 1 ? '' : 's'}`
+              : 'No photos yet. Shoppers buy what they can see'
+          }
+          description="Shoppers buy what they can see. The first photo is the cover shown on cards and in search."
+        >
+          <ImageEditor images={form.images} onChange={(images) => set({ images })} />
+        </FormSection>
+        <FormSection
+          optional
+          title="Video"
+          summary={form.video_url ? 'Video added' : 'None'}
+          description="Optional. A short demo or unboxing shown under the photos. For anything longer than half a minute, paste a YouTube or Vimeo link."
+        >
+          <VideoField
+            label="Product video"
+            value={form.video_url || ''}
+            onChange={(value) => set({ video_url: value })}
+          />
+        </FormSection>
+      </Lock>
+
+      <Lock locked={locks.details}>
+        <FormSection
+          optional
           title="Filters & attributes"
+          summary={form.value_ids?.length ? `${form.value_ids.length} selected` : 'None selected'}
           description="Tags like Brand or Material. They decide where the product appears when shoppers use the filter panel."
         >
           <AttributePickers
@@ -380,7 +409,9 @@ export default function ProductForm({
         <ProductLaunch form={form} set={set} productId={initial?.id} />
 
         <FormSection
+          optional
           title="Visibility"
+          summary={`${form.is_active ? 'Shown in store' : 'Draft, hidden from shoppers'}${form.is_featured ? ' · Recommended' : ''}`}
           description="Control who can see this product and where it is promoted."
         >
           <div className="asec-row">

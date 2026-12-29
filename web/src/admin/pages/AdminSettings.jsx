@@ -4,7 +4,11 @@ import PageHeader from '../../shared/components/ui/PageHeader.jsx';
 import EmailChoices from '../components/EmailChoices.jsx';
 import ClearDataSheet from '../components/ClearDataSheet.jsx';
 import Callout from '../../shared/components/ui/Callout.jsx';
-import FormSection from '../../shared/components/ui/FormSection.jsx';
+import FormSection, {
+  MoreDetails,
+  useDetails,
+  withDetails,
+} from '../../shared/components/ui/FormSection.jsx';
 import SaveBar from '../../shared/components/ui/SaveBar.jsx';
 import Button from '../../shared/components/ui/Button.jsx';
 import Field from '../../shared/components/ui/Field.jsx';
@@ -13,7 +17,8 @@ import { useToast } from '../../shared/components/ui/Toast.jsx';
 import { formatPrice } from '../../shared/lib/format.js';
 import { LIMITS as limits } from '../../shared/lib/limits.js';
 
-export default function AdminSettings() {
+function AdminSettings() {
+  const { reveal } = useDetails();
   const [form, setForm] = useState(null);
   const saved = useRef('');
   const [error, setError] = useState('');
@@ -57,6 +62,7 @@ export default function AdminSettings() {
       toast('Settings saved');
     } catch (err) {
       setError(err.message);
+      reveal();
     } finally {
       setBusy(false);
     }
@@ -108,8 +114,11 @@ export default function AdminSettings() {
                 : `Delivery is always ${formatPrice(fee)}. Set “Free delivery above” to reward bigger baskets.`}
           </Callout>
         </FormSection>
+        <MoreDetails hint="Optional. The store works without these." />
         <FormSection
+          optional
           title="Returns"
+          summary={Number(form.return_days) > 0 ? `${form.return_days} days` : 'Online returns off'}
           description="How long after delivery a logged-in customer can ask to return items from My Account."
         >
           <Field
@@ -125,7 +134,12 @@ export default function AdminSettings() {
             example="7"
           />
         </FormSection>
-        <FormSection title="Contact" description="Where customers can reach you about an order.">
+        <FormSection
+          optional
+          title="Contact"
+          summary={form.whatsapp ? `WhatsApp ${form.whatsapp}` : 'No WhatsApp number'}
+          description="Where customers can reach you about an order."
+        >
           <Field
             label="WhatsApp number"
             maxLength={limits.whatsapp.max}
@@ -139,7 +153,13 @@ export default function AdminSettings() {
           />
         </FormSection>
         <FormSection
+          optional
           title="Bank transfer"
+          summary={
+            form.bank_name
+              ? `${form.bank_name}${form.bank_title ? `, ${form.bank_title}` : ''}`
+              : 'Not set'
+          }
           description="Shown to shoppers who choose bank transfer: at checkout, on their order page and in their order email."
         >
           <div className="row-2">
@@ -247,3 +267,5 @@ export default function AdminSettings() {
     </>
   );
 }
+
+export default withDetails(AdminSettings);

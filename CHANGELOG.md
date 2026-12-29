@@ -2,6 +2,11 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.30.7
+
+- Long forms now open with only what is needed and fold the rest under "More details". The product page asks for name, category, price and stock; pricing details, description, photos, video, filters, coming soon and visibility are folded cards that show a one-line summary (for example "2 photos" or "Draft, hidden from shoppers"). Click a card to open it, or use "Show all details" to open everything (remembered on this device). If a save fails, the folded cards open so nothing is hidden.
+- Same pattern on Promotions (name, products and discount stay open; shop display, schedule, promo code and visibility fold), Settings (delivery open), Loyalty, Tax, Slots, WhatsApp and the customer page.
+
 ## 1.30.6
 
 - Contact for price: a product, or only some of its sizes and colours, can be shown without a price. In the product form, switch on "Ask customers to contact you for the price" (or tick "Contact for price" on a variant). Shoppers see "Contact for price" instead of a price, cannot add it to the cart (checkout refuses it too), and find WhatsApp, a phone call and a message to the store on the product page, whichever the store has set up. A message arrives in Messages with the product named in the subject.

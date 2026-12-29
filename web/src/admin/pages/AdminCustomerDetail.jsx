@@ -3,7 +3,7 @@ import { adminApi } from '../api/adminApi.js';
 import DataTable from '../components/DataTable.jsx';
 import PageHeader from '../../shared/components/ui/PageHeader.jsx';
 import Badge from '../components/ui/Badge.jsx';
-import FormSection from '../../shared/components/ui/FormSection.jsx';
+import FormSection, { MoreDetails, withDetails } from '../../shared/components/ui/FormSection.jsx';
 import { ErrorMessage, Skeleton } from '../../shared/components/ui/Feedback.jsx';
 import StatusBadge from '../../shared/components/ui/StatusBadge.jsx';
 import { useFetch } from '../../shared/hooks/useFetch.js';
@@ -44,7 +44,7 @@ function Favourites({ title, rows, map = (item) => item }) {
   );
 }
 
-export default function AdminCustomerDetail() {
+function AdminCustomerDetail() {
   const { id } = useParams();
   const { data, loading, error } = useFetch(() => adminApi.customer(id), [id]);
   if (loading)
@@ -92,7 +92,13 @@ export default function AdminCustomerDetail() {
           />
         </div>
 
-        <FormSection title="Preferences" description="What this customer chose in their account.">
+        <MoreDetails hint="Account details for this customer." />
+        <FormSection
+          optional
+          title="Preferences"
+          summary={CONTACT[prefs.contact] ? `Contact by ${CONTACT[prefs.contact]}` : 'Not set'}
+          description="What this customer chose in their account."
+        >
           <dl className="kv">
             <dt>Contact by</dt>
             <dd>{CONTACT[prefs.contact] || 'Not set'}</dd>
@@ -116,7 +122,9 @@ export default function AdminCustomerDetail() {
         </FormSection>
 
         <FormSection
+          optional
           title="Shopping behaviour"
+          summary="Favourite categories, brands and more"
           description="Worked out from their orders (cancelled ones excluded). Numbers are items bought."
         >
           <div className="cust-grid">
@@ -133,7 +141,9 @@ export default function AdminCustomerDetail() {
         </FormSection>
 
         <FormSection
+          optional
           title={`Saved items (${wishlist.length})`}
+          summary={wishlist.length ? `${wishlist.length} saved` : 'None'}
           description="Products they hearted. Good ideas for a targeted offer."
         >
           {wishlist.length ? (
@@ -153,7 +163,11 @@ export default function AdminCustomerDetail() {
           )}
         </FormSection>
 
-        <FormSection title={`Addresses (${addresses.length})`}>
+        <FormSection
+          optional
+          title={`Addresses (${addresses.length})`}
+          summary={addresses.length ? `${addresses.length} saved` : 'None'}
+        >
           {addresses.length ? (
             <ul className="fav-list">
               {addresses.map((address) => (
@@ -183,3 +197,5 @@ export default function AdminCustomerDetail() {
     </>
   );
 }
+
+export default withDetails(AdminCustomerDetail);

@@ -44,6 +44,7 @@ try {
 await api.login();
 const browser = await chromium.launch({ headless: !headed, slowMo: headed ? 150 : 0 });
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+await context.addInitScript(() => localStorage.setItem('ml_show_all', '1'));
 const page = await context.newPage();
 for (const section of sections) {
   if (only && !only.includes(section.name)) continue;

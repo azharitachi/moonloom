@@ -1901,3 +1901,106 @@ html[data-area='admin'] .sk-table {
 html[data-area='admin'] .admin-nav {
   gap: 2px;
 }
+
+/* "more details": folded cards below what is required */
+.more-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.more-head h2 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.more-head p {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+.asec-more {
+  gap: 0;
+  padding: 0;
+}
+.asec-more.is-open {
+  gap: 14px;
+  padding-bottom: 18px;
+}
+.asec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 18px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.asec-head:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.03));
+}
+.asec-head:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.asec-head-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.asec-head-text b {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.asec-head-text small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.asec-head svg {
+  flex: none;
+  transition: transform 0.15s;
+}
+.asec-more.is-open > .asec-head:hover {
+  background: transparent;
+}
+.asec-more.is-open .asec-head svg {
+  transform: rotate(180deg);
+}
+.asec-more > .asec-intro,
+.asec-more > .asec-body {
+  padding: 0 18px;
+}
+@media (min-width: 900px) {
+  .asec-more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .asec-more > .asec-head {
+    padding: 14px 24px;
+  }
+  .asec-more.is-open {
+    grid-template-columns: 304px minmax(0, 1fr);
+    gap: 8px 32px;
+    padding: 0 0 24px;
+  }
+  .asec-more.is-open > .asec-head {
+    grid-column: 1 / -1;
+  }
+  .asec-more.is-open > .asec-intro {
+    padding: 0 0 0 24px;
+  }
+  .asec-more.is-open > .asec-body {
+    padding: 0 24px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asec-head svg {
+    transition: none;
+  }
+}
