@@ -2,6 +2,13 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.30.8
+
+- Appearance is redesigned to be calmer. Five tabs that fit on one line (Look, Brand, Home page, Shop page, Menu & footer) replace seven. Each tab opens with the few things most stores change, and the rest sits in folded cards with a one-line summary, such as "Main colour #0b4f8a, centred pages" or "6 rows below the banner". "Show all details" opens everything.
+- Moved to where you would look for them: product options now sit under Shop page, templates under Look (folded, since they replace your settings), currency under Brand, announcement bar and footer under Menu & footer.
+- The banner is split in two: headline and text stay open, while the picture, video, buttons and extra slides are a folded card. Exact colours, page width, button shape and banner pattern are a folded card under Look.
+- The live preview now follows the tab: it shows the shop page while you edit the Shop page tab, and the home page otherwise.
+
 ## 1.30.7
 
 - Long forms now open with only what is needed and fold the rest under "More details". The product page asks for name, category, price and stock; pricing details, description, photos, video, filters, coming soon and visibility are folded cards that show a one-line summary (for example "2 photos" or "Draft, hidden from shoppers"). Click a card to open it, or use "Show all details" to open everything (remembered on this device). If a save fails, the folded cards open so nothing is hidden.

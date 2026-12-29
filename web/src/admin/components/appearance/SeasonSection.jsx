@@ -12,7 +12,7 @@ import Section from './Section.jsx';
 
 // A campaign for a few days or weeks: its colours, announcement and banner words go on top of the shop between the two dates,
 // then the shop goes back to normal by itself. The look saved below is never changed.
-export default function SeasonSection({ cfg, set }) {
+export default function SeasonSection({ cfg, set, fold }) {
   const season = cfg.seasonal;
   const chosen = SEASONS[season.id];
   const live = activeSeason(cfg);
@@ -22,6 +22,7 @@ export default function SeasonSection({ cfg, set }) {
   };
   return (
     <Section
+      {...fold}
       title="Seasonal look"
       hint="Dress the shop for Ramadan, Eid, 14 August or Black Friday. It switches on and off by date."
     >

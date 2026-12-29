@@ -6,7 +6,7 @@ import { useConfirm } from '../../../shared/components/ui/Confirm.jsx';
 import Section from './Section.jsx';
 
 // Size and Colour are always there (they can be renamed, never removed). Everything else is added here: Material, Style, Pack size…
-export default function OptionsSection({ cfg, set }) {
+export default function OptionsSection({ cfg, set, fold }) {
   const confirm = useConfirm();
   const [draft, setDraft] = useState('');
   const [problem, setProblem] = useState('');
@@ -51,6 +51,7 @@ export default function OptionsSection({ cfg, set }) {
 
   return (
     <Section
+      {...fold}
       title="Product options"
       hint="The choices a buyer makes on a product. Every store has Size and Colour; add as many more as you need, like Material, Style or Pack size."
     >

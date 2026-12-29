@@ -131,9 +131,10 @@ const OPTIONS = [
   ],
 ];
 
-export default function LayoutSection({ cfg, set }) {
+export default function LayoutSection({ cfg, set, fold }) {
   return (
     <Section
+      {...fold}
       title="Home page style"
       hint="The overall look of the home page. Your rows and banner text below are kept."
     >

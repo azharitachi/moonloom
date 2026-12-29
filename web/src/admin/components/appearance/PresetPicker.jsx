@@ -1,9 +1,10 @@
 import { mix } from '../../../../../api/shared/lib/color.js';
 import Section from './Section.jsx';
 
-export default function PresetPicker({ presets, onPick }) {
+export default function PresetPicker({ presets, onPick, fold }) {
   return (
     <Section
+      {...fold}
       title="Start from a template"
       hint="Pick the closest type of store, then adjust everything below. Nothing is saved until you press Save."
     >

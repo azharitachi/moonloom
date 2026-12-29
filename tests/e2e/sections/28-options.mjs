@@ -255,8 +255,7 @@ section('options', async (page) => {
     page,
     'Appearance: Size and Colour are locked, extras can be added and removed',
     async () => {
-      await go(page, '/admin/appearance');
-      await page.getByText('Brand & wording', { exact: true }).click();
+      await go(page, '/admin/appearance?tab=shop');
       eq(
         (await page.getByText('Standard', { exact: true }).count()) >= 2,
         true,

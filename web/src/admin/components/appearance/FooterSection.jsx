@@ -4,14 +4,18 @@ import Segmented from '../../../shared/components/ui/Segmented.jsx';
 import Icon from '../../../shared/components/ui/Icon.jsx';
 import Section from './Section.jsx';
 
-export default function FooterSection({ cfg, set }) {
+export default function FooterSection({ cfg, set, fold }) {
   const { footer } = cfg;
   const { links } = footer;
   const saveLinks = (number) => set(['footer', 'links'], number);
   const upd = (index, patch) =>
     saveLinks(links.map((link, position) => (position === index ? { ...link, ...patch } : link)));
   return (
-    <Section title="Footer & contact" hint="Shown in the footer and on the Contact us page.">
+    <Section
+      {...fold}
+      title="Footer & contact"
+      hint="Shown in the footer and on the Contact us page."
+    >
       <div>
         <span className="field-label">Footer colour</span>
         <Segmented

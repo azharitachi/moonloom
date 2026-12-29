@@ -2,10 +2,10 @@ import Field from '../../../shared/components/ui/Field.jsx';
 import Switch from '../../../shared/components/ui/Switch.jsx';
 import Section from './Section.jsx';
 
-export default function WordingSection({ cfg, set }) {
+export default function WordingSection({ cfg, set, fold }) {
   const { nav } = cfg;
   return (
-    <Section title="Menu & wording">
+    <Section {...fold} title="Menu & wording">
       <Field
         label="Announcement bar"
         value={cfg.announcement}

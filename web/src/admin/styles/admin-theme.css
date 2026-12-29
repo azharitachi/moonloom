@@ -2004,3 +2004,80 @@ html[data-area='admin'] .admin-nav {
     transition: none;
   }
 }
+
+/* Appearance: folded cards share the look of the folded form cards */
+html[data-area='admin'] .ap-section.ap-fold {
+  padding: 0;
+  gap: 0;
+}
+.ap-fold-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 18px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.ap-fold-head:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.03));
+}
+.ap-fold-head:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.ap-fold-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ap-fold-text b {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.ap-fold-text small {
+  color: var(--muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.ap-fold-head svg {
+  flex: none;
+  transition: transform 0.15s;
+}
+.ap-fold.is-open .ap-fold-head svg {
+  transform: rotate(180deg);
+}
+.ap-fold.is-open .ap-fold-head:hover {
+  background: transparent;
+}
+.ap-fold-body {
+  gap: 14px;
+  padding: 2px 18px 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-fold-head svg {
+    transition: none;
+  }
+}
+
+/* Appearance: five tabs share the row, home styles wrap to the width they get */
+html[data-area='admin'] .ap-tabs {
+  gap: 4px;
+}
+html[data-area='admin'] .ap-tabs button {
+  flex: 1 1 auto;
+  padding: 0 10px;
+  font-size: 0.85rem;
+}
+@media (min-width: 900px) {
+  html[data-area='admin'] .layouts {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}

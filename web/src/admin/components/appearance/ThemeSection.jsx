@@ -13,11 +13,11 @@ const COLORS = [
 ];
 const KEYS = ['primary', 'accent', 'background', 'text'];
 
-export default function ThemeSection({ cfg, set }) {
+export default function ThemeSection({ cfg, set, fold }) {
   const { theme } = cfg;
   const apply = (item) => KEYS.forEach((key) => set(['theme', key], item[key]));
   return (
-    <Section title="Colours & style">
+    <Section {...fold} title="Colours & style">
       <div>
         <span className="field-label">Colour schemes</span>
         <div className="palettes">
@@ -39,6 +39,40 @@ export default function ThemeSection({ cfg, set }) {
           ))}
         </div>
       </div>
+      <div>
+        <span className="field-label">Corners</span>
+        <Segmented
+          value={theme.radius}
+          onChange={(value) => set(['theme', 'radius'], value)}
+          options={[
+            { value: 'sharp', label: 'Sharp' },
+            { value: 'soft', label: 'Soft' },
+            { value: 'round', label: 'Round' },
+          ]}
+        />
+      </div>
+      <div>
+        <span className="field-label">Font style</span>
+        <Select
+          label="Font style"
+          value={theme.font}
+          onChange={(value) => set(['theme', 'font'], value)}
+          options={Object.entries(FONTS).map(([value, other]) => ({ value, label: other.label }))}
+        />
+      </div>
+    </Section>
+  );
+}
+
+// The less common choices: exact colours, page width, button shape and banner pattern.
+export function ThemeMore({ cfg, set, fold }) {
+  const { theme } = cfg;
+  return (
+    <Section
+      {...fold}
+      title="Custom colours & layout"
+      hint="Pick exact colours, and choose how wide pages are, the button shape and the banner pattern."
+    >
       <div className="color-grid">
         {COLORS.map(([key, label, hint]) => (
           <label className="colorfield" key={key}>
@@ -54,18 +88,6 @@ export default function ThemeSection({ cfg, set }) {
             </span>
           </label>
         ))}
-      </div>
-      <div>
-        <span className="field-label">Corners</span>
-        <Segmented
-          value={theme.radius}
-          onChange={(value) => set(['theme', 'radius'], value)}
-          options={[
-            { value: 'sharp', label: 'Sharp' },
-            { value: 'soft', label: 'Soft' },
-            { value: 'round', label: 'Round' },
-          ]}
-        />
       </div>
       <div>
         <span className="field-label">Content width</span>
@@ -105,15 +127,6 @@ export default function ThemeSection({ cfg, set }) {
             value,
             label: other.label,
           }))}
-        />
-      </div>
-      <div>
-        <span className="field-label">Font style</span>
-        <Select
-          label="Font style"
-          value={theme.font}
-          onChange={(value) => set(['theme', 'font'], value)}
-          options={Object.entries(FONTS).map(([value, other]) => ({ value, label: other.label }))}
         />
       </div>
     </Section>

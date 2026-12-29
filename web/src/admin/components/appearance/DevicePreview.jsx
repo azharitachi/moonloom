@@ -13,6 +13,7 @@ export default function DevicePreview({
   pages = PAGES,
   reloadKey = 0,
   initialDevice = 'phone',
+  follow = '',
 }) {
   const [device, setDevice] = useState(initialDevice);
   const [page, setPage] = useState(pages[0].value);
@@ -34,6 +35,9 @@ export default function DevicePreview({
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
   }, []);
+  useEffect(() => {
+    if (follow) setPage(follow); // show the page that is being edited
+  }, [follow]);
   useEffect(() => {
     setReady(false);
   }, [page, reloadKey]);

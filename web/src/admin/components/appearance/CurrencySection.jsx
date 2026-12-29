@@ -2,10 +2,10 @@ import Field from '../../../shared/components/ui/Field.jsx';
 import Segmented from '../../../shared/components/ui/Segmented.jsx';
 import Section from './Section.jsx';
 
-export default function CurrencySection({ cfg, set }) {
+export default function CurrencySection({ cfg, set, fold }) {
   const { currency } = cfg;
   return (
-    <Section title="Currency">
+    <Section {...fold} title="Currency">
       <div className="row-2">
         <Field
           label="Symbol"

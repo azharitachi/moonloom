@@ -29,10 +29,10 @@ function Cta({ label, cta, onChange }) {
   );
 }
 
-export default function HeroSection({ cfg, set }) {
+export default function HeroSection({ cfg, set, fold }) {
   const { hero } = cfg;
   return (
-    <Section title="Home page banner">
+    <Section {...fold} title="Home page banner">
       <div className="asec-row">
         <span>
           <b>Show banner</b>
@@ -85,46 +85,60 @@ export default function HeroSection({ cfg, set }) {
               onChange={(event) => set(['hero', 'text'], event.target.value)}
             />
           </Field>
-          <ImageField
-            label="Background image (optional)"
-            value={hero.image_url}
-            onChange={(value) => set(['hero', 'image_url'], value)}
-            hint="Wide image, 1600×700 or similar. Leave empty for a colour gradient."
-          />
-          <VideoField
-            label="Background video (optional)"
-            value={hero.video_url || ''}
-            onChange={(value) => set(['hero', 'video_url'], value)}
-            hint="A short silent clip that loops behind the words. Upload up to 25 MB, or paste a YouTube or Vimeo link. The image above shows while it loads and for shoppers who turned animations off. The slim Grid and Category sidebar home styles show the image only."
-          />
-          <Cta
-            label="Button 1"
-            cta={hero.primary_cta}
-            onChange={(value) => set(['hero', 'primary_cta'], value)}
-          />
-          <Cta
-            label="Button 2"
-            cta={hero.secondary_cta}
-            onChange={(value) => set(['hero', 'secondary_cta'], value)}
-          />
-          <SlidesEditor
-            slides={hero.slides || []}
-            onChange={(value) => set(['hero', 'slides'], value)}
-          />
-          {(hero.slides || []).length > 0 && (
-            <div className="asec-row">
-              <span>
-                <b>Auto-play slides</b>
-                <small>Slides change by themselves every few seconds.</small>
-              </span>
-              <Switch
-                label="Auto-play"
-                checked={!!hero.autoplay}
-                onChange={(value) => set(['hero', 'autoplay'], value)}
-              />
-            </div>
-          )}
         </>
+      )}
+    </Section>
+  );
+}
+
+// Picture, video, buttons and slides for the banner: nothing here is needed for a good banner.
+export function HeroExtras({ cfg, set, fold }) {
+  const { hero } = cfg;
+  if (!hero.enabled) return null;
+  return (
+    <Section
+      {...fold}
+      title="Banner picture, video, buttons & slides"
+      hint="Optional. Add a background picture or video, two buttons, or extra slides."
+    >
+      <ImageField
+        label="Background image (optional)"
+        value={hero.image_url}
+        onChange={(value) => set(['hero', 'image_url'], value)}
+        hint="Wide image, 1600×700 or similar. Leave empty for a colour gradient."
+      />
+      <VideoField
+        label="Background video (optional)"
+        value={hero.video_url || ''}
+        onChange={(value) => set(['hero', 'video_url'], value)}
+        hint="A short silent clip that loops behind the words. Upload up to 25 MB, or paste a YouTube or Vimeo link. The image above shows while it loads and for shoppers who turned animations off. The slim Grid and Category sidebar home styles show the image only."
+      />
+      <Cta
+        label="Button 1"
+        cta={hero.primary_cta}
+        onChange={(value) => set(['hero', 'primary_cta'], value)}
+      />
+      <Cta
+        label="Button 2"
+        cta={hero.secondary_cta}
+        onChange={(value) => set(['hero', 'secondary_cta'], value)}
+      />
+      <SlidesEditor
+        slides={hero.slides || []}
+        onChange={(value) => set(['hero', 'slides'], value)}
+      />
+      {(hero.slides || []).length > 0 && (
+        <div className="asec-row">
+          <span>
+            <b>Auto-play slides</b>
+            <small>Slides change by themselves every few seconds.</small>
+          </span>
+          <Switch
+            label="Auto-play"
+            checked={!!hero.autoplay}
+            onChange={(value) => set(['hero', 'autoplay'], value)}
+          />
+        </div>
       )}
     </Section>
   );

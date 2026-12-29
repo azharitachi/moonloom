@@ -22,7 +22,7 @@ const BASE_SOURCES = [
   { value: 'top_rated', label: 'Top rated (best reviews)' },
 ];
 
-export default function SectionsEditor({ cfg, set, categories }) {
+export default function SectionsEditor({ cfg, set, categories, fold }) {
   const [adding, setAdding] = useState(false);
   const list = cfg.sections;
   const sources = [
@@ -64,6 +64,7 @@ export default function SectionsEditor({ cfg, set, categories }) {
 
   return (
     <Section
+      {...fold}
       title="Home page layout"
       hint="Below the banner. Reorder, hide, or add rows of products."
     >

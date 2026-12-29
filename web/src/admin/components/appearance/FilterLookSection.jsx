@@ -4,10 +4,11 @@ import FilterColors from './FilterColors.jsx';
 import Section from './Section.jsx';
 
 // How the filter panel looks to shoppers. Used on the Filters page and inside Appearance.
-export default function FilterLookSection({ cfg, set, title = 'Filter panel look' }) {
+export default function FilterLookSection({ cfg, set, title = 'Filter panel look', fold }) {
   const { filter_ui } = cfg;
   return (
     <Section
+      {...fold}
       title={title}
       hint="On phones filters always open in a bottom sheet. These apply to desktop and tablets."
     >

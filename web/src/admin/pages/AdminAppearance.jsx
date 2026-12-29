@@ -7,7 +7,7 @@ import CurrencySection from '../components/appearance/CurrencySection.jsx';
 import FooterSection from '../components/appearance/FooterSection.jsx';
 import FilterLookSection from '../components/appearance/FilterLookSection.jsx';
 import HeaderSection from '../components/appearance/HeaderSection.jsx';
-import HeroSection from '../components/appearance/HeroSection.jsx';
+import HeroSection, { HeroExtras } from '../components/appearance/HeroSection.jsx';
 import LayoutSection from '../components/appearance/LayoutSection.jsx';
 import ListingSection from '../components/appearance/ListingSection.jsx';
 import OptionsSection from '../components/appearance/OptionsSection.jsx';
@@ -16,8 +16,10 @@ import PresetPicker from '../components/appearance/PresetPicker.jsx';
 import SeasonSection from '../components/appearance/SeasonSection.jsx';
 import SectionsEditor from '../components/appearance/SectionsEditor.jsx';
 import DevicePreview from '../components/appearance/DevicePreview.jsx';
-import ThemeSection from '../components/appearance/ThemeSection.jsx';
+import ThemeSection, { ThemeMore } from '../components/appearance/ThemeSection.jsx';
 import WordingSection from '../components/appearance/WordingSection.jsx';
+import { SEASONS } from '../../../../api/shared/lib/seasons.js';
+import { MoreDetails, useDetails, withDetails } from '../../shared/components/ui/FormSection.jsx';
 import PageHeader from '../../shared/components/ui/PageHeader.jsx';
 import { useConfirm } from '../../shared/components/ui/Confirm.jsx';
 import SaveBar from '../../shared/components/ui/SaveBar.jsx';
@@ -30,28 +32,32 @@ import { setIn } from '../lib/setIn.js';
 import { loadSettings } from '../../shared/lib/siteStore.js';
 
 const TABS = [
-  ['template', 'Template'],
-  ['brand', 'Brand & wording'],
-  ['style', 'Colours & fonts'],
-  ['header', 'Header & menu'],
+  ['look', 'Look'],
+  ['brand', 'Brand'],
   ['home', 'Home page'],
-  ['shop', 'Shop & cards'],
-  ['footer', 'Footer'],
+  ['shop', 'Shop page'],
+  ['header', 'Menu & footer'],
 ];
 const TAB_HELP = {
-  template:
-    'Start from a ready-made look. It replaces the settings below, and you can keep tweaking afterwards.',
-  brand: 'Your store name, logo and the words shoppers read.',
-  style: 'Colours, fonts and corner style used across the whole store.',
-  header: 'The bar at the top of every page and its menu.',
-  home: 'What shoppers see first: banner, sections and highlights.',
-  shop: 'How products and the filter panel look on the shop page.',
-  footer: 'The bottom of every page.',
+  look: 'Colours, fonts and corners for the whole store. Or start from a ready-made template.',
+  brand: 'Your store name, logo and currency.',
+  home: 'What shoppers see first: banner, rows of products and highlights.',
+  shop: 'How products and filters look on the shop page, and the choices buyers make.',
+  header: 'The bar at the top of every page, its menu and the footer at the bottom.',
 };
+// the preview shows the page you are editing
+const PREVIEW_PAGE = { shop: '/shop' };
+const fold = (summary) => ({ optional: true, summary });
 
+const WIDTHS = { boxed: 'centred', wide: 'wide', full: 'full-width' };
+const optionsSummary = (options) => {
+  const more = (options.extra || []).length;
+  return `${options.option1} and ${options.option2}${more ? `, plus ${more} more` : ''}`;
+};
 const TAB_IDS = TABS.map((tab) => tab[0]);
 
-export default function AdminAppearance() {
+function AdminAppearance() {
+  const { reveal } = useDetails();
   const [data, setData] = useState(null);
   const [cfg, setCfg] = useState(null);
   const [saved, setSaved] = useState('');
@@ -80,7 +86,7 @@ export default function AdminAppearance() {
       <>
         <PageHeader
           title="Appearance"
-          subtitle="Controls how your online store looks to shoppers. The admin panel itself always keeps its own fixed look."
+          subtitle="How your online store looks to shoppers. Changes show in the preview first and go live when you press Save & publish."
         />
         <div className="ap-layout" data-testid="loading" role="status" aria-busy="true">
           <div className="stack ap-forms" style={{ gap: 14 }}>
@@ -130,6 +136,7 @@ export default function AdminAppearance() {
       toast('Store look saved');
     } catch (failure) {
       setError(failure.message);
+      reveal();
     } finally {
       setBusy(false);
     }
@@ -140,7 +147,7 @@ export default function AdminAppearance() {
     <>
       <PageHeader
         title="Appearance"
-        subtitle="Controls how your online store looks to shoppers. The admin panel itself always keeps its own fixed look."
+        subtitle="How your online store looks to shoppers. Changes show in the preview first and go live when you press Save & publish."
       />
       <ErrorMessage message={error} />
       <div className="ap-layout">
@@ -160,39 +167,94 @@ export default function AdminAppearance() {
             ))}
           </div>
           <p className="tab-help">{TAB_HELP[tab]}</p>
-          {tab === 'template' && <PresetPicker presets={data.presets} onPick={pickPreset} />}
+          {tab === 'look' && (
+            <>
+              <ThemeSection {...props} />
+              <MoreDetails hint="Optional. The look works without these." />
+              <ThemeMore
+                {...props}
+                fold={fold(
+                  `Main colour ${cfg.theme.primary}, ${WIDTHS[cfg.theme.width || 'boxed']} pages`,
+                )}
+              />
+              <PresetPicker
+                presets={data.presets}
+                onPick={pickPreset}
+                fold={fold(
+                  `${data.presets.length} ready-made looks. Replaces the settings you see here`,
+                )}
+              />
+            </>
+          )}
           {tab === 'brand' && (
             <>
               <BrandSection {...props} />
-              <OptionsSection {...props} />
-              <WordingSection {...props} />
-              <CurrencySection {...props} />
+              <MoreDetails hint="Optional. The defaults suit most stores." />
+              <CurrencySection
+                {...props}
+                fold={fold(`${cfg.currency.symbol}, ${cfg.currency.locale}`)}
+              />
             </>
           )}
-          {tab === 'style' && <ThemeSection {...props} />}
-          {tab === 'header' && <HeaderSection {...props} />}
           {tab === 'home' && (
             <>
-              <SeasonSection {...props} />
               <LayoutSection {...props} />
               <HeroSection {...props} />
-              <SectionsEditor {...props} categories={data.categories} />
-              <PerksSection {...props} />
+              <MoreDetails hint="Optional. The home page already looks complete without these." />
+              <HeroExtras
+                {...props}
+                fold={fold(
+                  [
+                    cfg.hero.image_url && 'Picture',
+                    cfg.hero.video_url && 'Video',
+                    (cfg.hero.slides || []).length && `${cfg.hero.slides.length} extra slides`,
+                  ]
+                    .filter(Boolean)
+                    .join(', ') || 'No picture, video or slides yet',
+                )}
+              />
+              <SectionsEditor
+                {...props}
+                categories={data.categories}
+                fold={fold(`${cfg.sections.length} rows below the banner`)}
+              />
+              <PerksSection {...props} fold={fold(`${cfg.perks.length} highlights`)} />
+              <SeasonSection
+                {...props}
+                fold={fold(cfg.seasonal?.id ? SEASONS[cfg.seasonal.id]?.name : 'None')}
+              />
             </>
           )}
           {tab === 'shop' && (
             <>
               <ListingSection {...props} />
               <CardsSection {...props} />
-              <FilterLookSection {...props} />
+              <MoreDetails hint="Optional. Filters and extra product options." />
+              <FilterLookSection
+                {...props}
+                fold={fold(cfg.filter_ui.position === 'side' ? 'Left sidebar' : 'Bar on top')}
+              />
+              <OptionsSection {...props} fold={fold(optionsSummary(cfg.options))} />
             </>
           )}
-          {tab === 'footer' && <FooterSection {...props} />}
+          {tab === 'header' && (
+            <>
+              <HeaderSection {...props} />
+              <MoreDetails hint="Optional. Wording and footer." />
+              <WordingSection
+                {...props}
+                fold={fold(
+                  cfg.announcement ? `Announcement: ${cfg.announcement}` : 'No announcement',
+                )}
+              />
+              <FooterSection {...props} fold={fold('Footer colour, links and contact details')} />
+            </>
+          )}
         </div>
         {!isMobile && (
           <aside className="ap-preview">
             <h2 className="card-title">Live preview</h2>
-            <DevicePreview cfg={cfg} />
+            <DevicePreview cfg={cfg} follow={PREVIEW_PAGE[tab] || '/'} />
           </aside>
         )}
       </div>
@@ -220,3 +282,5 @@ export default function AdminAppearance() {
     </>
   );
 }
+
+export default withDetails(AdminAppearance);

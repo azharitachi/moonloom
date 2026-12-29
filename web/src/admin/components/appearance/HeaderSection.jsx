@@ -3,10 +3,11 @@ import Segmented from '../../../shared/components/ui/Segmented.jsx';
 import Switch from '../../../shared/components/ui/Switch.jsx';
 import Section from './Section.jsx';
 
-export default function HeaderSection({ cfg, set }) {
+export default function HeaderSection({ cfg, set, fold }) {
   const { header, nav } = cfg;
   return (
     <Section
+      {...fold}
       title="Header & menu"
       hint="The top bar of every page. Phones always use the slide-out menu."
     >

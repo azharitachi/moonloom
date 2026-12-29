@@ -69,10 +69,11 @@ const OPTIONS = [
   ['compact', 'Compact', 'Dense small cards for large catalogues.'],
 ];
 
-export default function ListingSection({ cfg, set }) {
+export default function ListingSection({ cfg, set, fold }) {
   const { listing } = cfg;
   return (
     <Section
+      {...fold}
       title="Product listing"
       hint="How products are laid out on the Shop page, search results and home rows."
     >

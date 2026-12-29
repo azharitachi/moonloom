@@ -3,10 +3,10 @@ import Switch from '../../../shared/components/ui/Switch.jsx';
 import ImageField from './ImageField.jsx';
 import Section from './Section.jsx';
 
-export default function BrandSection({ cfg, set }) {
+export default function BrandSection({ cfg, set, fold }) {
   const { brand } = cfg;
   return (
-    <Section title="Brand">
+    <Section {...fold} title="Brand">
       <Field
         label="Store name"
         hint="Shown in the header, footer, browser tab and emails."

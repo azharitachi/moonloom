@@ -2,10 +2,14 @@ import Segmented from '../../../shared/components/ui/Segmented.jsx';
 import Switch from '../../../shared/components/ui/Switch.jsx';
 import Section from './Section.jsx';
 
-export default function CardsSection({ cfg, set }) {
+export default function CardsSection({ cfg, set, fold }) {
   const { cards } = cfg;
   return (
-    <Section title="Product cards" hint="How products look in grids, rows and search results.">
+    <Section
+      {...fold}
+      title="Product cards"
+      hint="How products look in grids, rows and search results."
+    >
       <div>
         <span className="field-label">Card style</span>
         <Segmented

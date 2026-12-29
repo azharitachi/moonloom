@@ -7,7 +7,7 @@ section('appearance', async (page) => {
     await page.getByText('Live preview').first().waitFor();
   });
   await step(page, 'change the store name and publish', async () => {
-    await page.getByText('Brand & wording', { exact: true }).click();
+    await page.getByRole('tab', { name: 'Brand', exact: true }).click();
     const input = field(page, 'Store name').locator('input').first();
     await input.fill(`E2E Shop ${RUN}`);
     await page.getByRole('button', { name: /save & publish/i }).click();
@@ -36,7 +36,7 @@ section('appearance', async (page) => {
       .locator('section', { hasText: 'Seasonal look' })
       .first()
       .getByRole('button')
-      .first()
+      .nth(1) // the first button folds the card
       .click();
     await page.getByRole('option', { name: 'Black Friday' }).click();
     const days = page
@@ -57,7 +57,7 @@ section('appearance', async (page) => {
       .locator('section', { hasText: 'Seasonal look' })
       .first()
       .getByRole('button')
-      .first()
+      .nth(1) // the first button folds the card
       .click();
     await page.getByRole('option', { name: 'None' }).click();
     await publish();

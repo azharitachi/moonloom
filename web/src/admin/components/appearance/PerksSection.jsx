@@ -14,13 +14,14 @@ const ICONS = [
   ['users', 'People'],
 ];
 
-export default function PerksSection({ cfg, set }) {
+export default function PerksSection({ cfg, set, fold }) {
   const list = cfg.perks;
   const save = (number) => set(['perks'], number);
   const update = (index, patch) =>
     save(list.map((item, position) => (position === index ? { ...item, ...patch } : item)));
   return (
     <Section
+      {...fold}
       title="Benefits strip"
       hint="Short promises such as warranty or delivery. Use {freeShipping} to insert your free-delivery amount."
     >
