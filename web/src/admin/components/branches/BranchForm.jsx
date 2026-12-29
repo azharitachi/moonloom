@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import FoldedFields from '../../../shared/components/ui/FoldedFields.jsx';
 import Button from '../../../shared/components/ui/Button.jsx';
 import Field from '../../../shared/components/ui/Field.jsx';
 import { ErrorMessage } from '../../../shared/components/ui/Feedback.jsx';
@@ -135,32 +136,6 @@ export default function BranchForm({ initial, first, onSave, onCancel }) {
           Use my current location
         </Button>
       </div>
-      <Field
-        label="Phone"
-        phone
-        maxLength={30}
-        optional
-        value={form.phone}
-        onChange={(event) => set({ phone: event.target.value })}
-        hint="Shown to customers who pick up here."
-      />
-      <Field
-        label="Email for new orders"
-        type="email"
-        maxLength={120}
-        optional
-        value={form.email}
-        onChange={(event) => set({ email: event.target.value })}
-        hint="We email this address every time an order is assigned to this branch."
-      />
-      <Field
-        label="Opening hours"
-        maxLength={200}
-        optional
-        value={form.hours}
-        onChange={(event) => set({ hours: event.target.value })}
-        example="Mon–Sat 9am–10pm"
-      />
       <div className="asec-row">
         <span>
           <b>Delivers orders</b>
@@ -179,8 +154,46 @@ export default function BranchForm({ initial, first, onSave, onCancel }) {
         </span>
         <Switch label="Pickup" checked={form.pickup} onChange={(value) => set({ pickup: value })} />
       </div>
+      <FoldedFields
+        title="Contact and opening hours"
+        summary={
+          [form.phone, form.hours].filter(Boolean).join(' · ') || 'Phone, email for orders, hours'
+        }
+        open={!!error}
+      >
+        <Field
+          label="Phone"
+          phone
+          maxLength={30}
+          optional
+          value={form.phone}
+          onChange={(event) => set({ phone: event.target.value })}
+          hint="Shown to customers who pick up here."
+        />
+        <Field
+          label="Email for new orders"
+          type="email"
+          maxLength={120}
+          optional
+          value={form.email}
+          onChange={(event) => set({ email: event.target.value })}
+          hint="We email this address every time an order is assigned to this branch."
+        />
+        <Field
+          label="Opening hours"
+          maxLength={200}
+          optional
+          value={form.hours}
+          onChange={(event) => set({ hours: event.target.value })}
+          example="Mon–Sat 9am–10pm"
+        />
+      </FoldedFields>
       {form.delivers && (
-        <>
+        <FoldedFields
+          title="Delivery distance and fee"
+          summary={`${Number(form.radius_km) ? `Up to ${form.radius_km} km` : 'No distance limit'} · ${form.delivery_fee === '' || form.delivery_fee == null ? "store's usual fee" : `Rs. ${form.delivery_fee}`}`}
+          open={!!error}
+        >
           <Field
             label="Delivery distance"
             type="number"
@@ -201,19 +214,25 @@ export default function BranchForm({ initial, first, onSave, onCancel }) {
             onChange={(event) => set({ delivery_fee: event.target.value })}
             hint="Leave empty to use the store's usual delivery fee."
           />
-        </>
+        </FoldedFields>
       )}
-      <div className="asec-row">
-        <span>
-          <b>Open for orders</b>
-          <small>Turn off to pause this branch. Its stock stops counting in the shop.</small>
-        </span>
-        <Switch
-          label="Open for orders"
-          checked={form.is_active}
-          onChange={(value) => set({ is_active: value })}
-        />
-      </div>
+      <FoldedFields
+        title="Status"
+        summary={form.is_active ? 'Open for orders' : 'Paused'}
+        open={!!error}
+      >
+        <div className="asec-row">
+          <span>
+            <b>Open for orders</b>
+            <small>Turn off to pause this branch. Its stock stops counting in the shop.</small>
+          </span>
+          <Switch
+            label="Open for orders"
+            checked={form.is_active}
+            onChange={(value) => set({ is_active: value })}
+          />
+        </div>
+      </FoldedFields>
       {!initial && first && (
         <label className="check card">
           <input

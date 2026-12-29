@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { withDetails } from '../../shared/components/ui/FormSection.jsx';
+import FoldedFields from '../../shared/components/ui/FoldedFields.jsx';
 import { adminApi } from '../api/adminApi.js';
 import BranchStaff from '../components/branches/BranchStaff.jsx';
 import DataTable from '../components/DataTable.jsx';
@@ -47,7 +49,7 @@ const COLUMNS = [
 ];
 const EMPTY = { name: '', code: '', city: '', address: '', phone: '', is_active: true };
 
-export default function AdminWarehouses() {
+function AdminWarehouses() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null);
@@ -205,47 +207,56 @@ export default function AdminWarehouses() {
                   autoFocus
                   data-testid="wh-name"
                 />
-                <Field
-                  label="Short code"
-                  optional
-                  maxLength={12}
-                  value={form.code}
-                  onChange={(event) => set({ code: event.target.value })}
-                  hint="Used on documents. Leave empty to skip."
-                />
-                <Field
-                  label="Street address"
-                  optional
-                  maxLength={300}
-                  value={form.address}
-                  onChange={(event) => set({ address: event.target.value })}
-                />
-                <Field
-                  label="City"
-                  optional
-                  maxLength={80}
-                  value={form.city}
-                  onChange={(event) => set({ city: event.target.value })}
-                />
-                <Field
-                  label="Phone"
-                  phone
-                  optional
-                  maxLength={20}
-                  value={form.phone}
-                  onChange={(event) => set({ phone: event.target.value })}
-                />
-                <div className="asec-row">
-                  <span>
-                    <b>Open</b>
-                    <small>A paused warehouse cannot receive or send stock.</small>
-                  </span>
-                  <Switch
-                    label="Open"
-                    checked={form.is_active}
-                    onChange={(value) => set({ is_active: value })}
+                <FoldedFields
+                  title="Code, address, phone and status"
+                  summary={
+                    [form.code, form.city, form.phone].filter(Boolean).join(' · ') ||
+                    'Short code, address, phone'
+                  }
+                  open={!!error}
+                >
+                  <Field
+                    label="Short code"
+                    optional
+                    maxLength={12}
+                    value={form.code}
+                    onChange={(event) => set({ code: event.target.value })}
+                    hint="Used on documents. Leave empty to skip."
                   />
-                </div>
+                  <Field
+                    label="Street address"
+                    optional
+                    maxLength={300}
+                    value={form.address}
+                    onChange={(event) => set({ address: event.target.value })}
+                  />
+                  <Field
+                    label="City"
+                    optional
+                    maxLength={80}
+                    value={form.city}
+                    onChange={(event) => set({ city: event.target.value })}
+                  />
+                  <Field
+                    label="Phone"
+                    phone
+                    optional
+                    maxLength={20}
+                    value={form.phone}
+                    onChange={(event) => set({ phone: event.target.value })}
+                  />
+                  <div className="asec-row">
+                    <span>
+                      <b>Open</b>
+                      <small>A paused warehouse cannot receive or send stock.</small>
+                    </span>
+                    <Switch
+                      label="Open"
+                      checked={form.is_active}
+                      onChange={(value) => set({ is_active: value })}
+                    />
+                  </div>
+                </FoldedFields>
                 <ErrorMessage message={error} />
                 <div className="row">
                   <Button
@@ -282,3 +293,5 @@ export default function AdminWarehouses() {
     </>
   );
 }
+
+export default withDetails(AdminWarehouses);

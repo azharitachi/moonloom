@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { withDetails } from '../../shared/components/ui/FormSection.jsx';
 import { adminApi } from '../api/adminApi.js';
 import BranchForm from '../components/branches/BranchForm.jsx';
 import BranchStaff from '../components/branches/BranchStaff.jsx';
@@ -51,7 +52,7 @@ const COLUMNS = [
   },
 ];
 
-export default function AdminBranches() {
+function AdminBranches() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null); // {} = new
@@ -262,3 +263,5 @@ export default function AdminBranches() {
     </>
   );
 }
+
+export default withDetails(AdminBranches);

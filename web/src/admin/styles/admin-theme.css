@@ -2081,3 +2081,62 @@ html[data-area='admin'] .ap-tabs button {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
 }
+
+/* Folded groups of supporting fields inside side panels and sections */
+.ff {
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.1));
+  border-radius: var(--radius);
+}
+.ff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ff-head:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.03));
+}
+.ff-head:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.ff-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ff-text small {
+  color: var(--muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.ff-head svg {
+  flex: none;
+  transition: transform 0.15s;
+}
+.ff.is-open .ff-head svg {
+  transform: rotate(180deg);
+}
+.ff.is-open .ff-head:hover {
+  background: transparent;
+}
+.ff-body {
+  display: grid;
+  gap: 16px;
+  padding: 4px 14px 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-head svg {
+    transition: none;
+  }
+}

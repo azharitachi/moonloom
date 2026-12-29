@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { withDetails } from '../../shared/components/ui/FormSection.jsx';
+import FoldedFields from '../../shared/components/ui/FoldedFields.jsx';
 import { adminApi } from '../api/adminApi.js';
 import CourierPanel from '../components/orders/CourierPanel.jsx';
 import DataTable from '../components/DataTable.jsx';
@@ -24,7 +26,7 @@ import { RTO_LABEL, SHIP_LABEL, SHIP_TONE } from '../../shared/lib/courier.js';
 const TABS = ['parcels', 'returns', 'cash', 'setup'];
 const MODE_LABEL = { mock: 'Practice', test: 'Test', live: 'Live' };
 
-export default function AdminCouriers() {
+function AdminCouriers() {
   const [tab, setTab] = useTabParam(TABS);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -236,30 +238,38 @@ function SetupSheet({ account, onClose, onSaved }) {
             data-testid={`courier-field-${field.key}`}
           />
         ))}
-        {account.settings.map((setting) => (
-          <Field
-            key={setting.key}
-            label={setting.label}
-            hint={setting.help}
-            optional
-            value={form.settings[setting.key]}
-            onChange={(event) =>
-              setForm({
-                ...form,
-                settings: { ...form.settings, [setting.key]: event.target.value },
-              })
-            }
-            data-testid={`courier-setting-${setting.key}`}
-          />
-        ))}
-        <div className="row between">
-          <span>Make this the courier chosen first</span>
-          <Switch
-            checked={form.is_default}
-            onChange={(value) => setForm({ ...form, is_default: value })}
-            label="Default courier"
-          />
-        </div>
+        <FoldedFields
+          title="More options"
+          summary={
+            form.is_default ? 'Chosen first for new parcels' : 'Pickup details and default courier'
+          }
+          open={!!error}
+        >
+          {account.settings.map((setting) => (
+            <Field
+              key={setting.key}
+              label={setting.label}
+              hint={setting.help}
+              optional
+              value={form.settings[setting.key]}
+              onChange={(event) =>
+                setForm({
+                  ...form,
+                  settings: { ...form.settings, [setting.key]: event.target.value },
+                })
+              }
+              data-testid={`courier-setting-${setting.key}`}
+            />
+          ))}
+          <div className="row between">
+            <span>Make this the courier chosen first</span>
+            <Switch
+              checked={form.is_default}
+              onChange={(value) => setForm({ ...form, is_default: value })}
+              label="Default courier"
+            />
+          </div>
+        </FoldedFields>
         <div className="row" style={{ gap: 8, alignItems: 'center' }}>
           <Button
             size="sm"
@@ -706,3 +716,5 @@ function Cash({ onChanged }) {
     </div>
   );
 }
+
+export default withDetails(AdminCouriers);

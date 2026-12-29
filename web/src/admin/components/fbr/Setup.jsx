@@ -1,5 +1,6 @@
 // The FBR setup tab: the business, tokens, branches and mode.
 import { useState } from 'react';
+import FoldedFields from '../../../shared/components/ui/FoldedFields.jsx';
 import { adminApi } from '../../api/adminApi.js';
 import DataTable from '../DataTable.jsx';
 import Badge from '../ui/Badge.jsx';
@@ -126,8 +127,13 @@ export function Setup({ data, reload }) {
         </div>
       </section>
 
-      <section className="stack" style={{ gap: 10 }}>
-        <h3>Tax details for products without their own</h3>
+      <FoldedFields
+        title="Tax details for products without their own"
+        summary={
+          [payload.hs_code && `HS ${payload.hs_code}`, payload.rate].filter(Boolean).join(' · ') ||
+          'Not set'
+        }
+      >
         <p className="muted">
           Each product can have its own HS code, unit and rate (Product tax tab). Anything left
           blank uses these.
@@ -165,7 +171,7 @@ export function Setup({ data, reload }) {
             Save tax details
           </Button>
         </div>
-      </section>
+      </FoldedFields>
 
       <section className="stack" style={{ gap: 10 }}>
         <h3>Outlets</h3>

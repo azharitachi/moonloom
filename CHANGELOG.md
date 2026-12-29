@@ -2,6 +2,11 @@
 
 The version number is `version` in `package.json`. Raise it with every change that stores must be updated for (minor for new features, patch for fixes, major for breaking changes); the Console compares it with the version each store was last published with and shows "needs update". Database changes are numbered files in `db/migrations/` and never edited once released.
 
+## 1.30.9
+
+- The side panels with many fields now open with what is needed and fold the rest, each folded group showing a one-line summary. New branch: name, address, map pin, delivers and pickup stay open; contact and opening hours, delivery distance and fee, and open or paused are folded. New warehouse: only the name is open. Courier setup: keys and mode stay open; pickup details and the default-courier switch are folded. FBR: business details stay open; default tax details for products are folded. A failed save opens the folded groups.
+- Team, Payments, Email and the lists on these pages were already short, so they are unchanged.
+
 ## 1.30.8
 
 - Appearance is redesigned to be calmer. Five tabs that fit on one line (Look, Brand, Home page, Shop page, Menu & footer) replace seven. Each tab opens with the few things most stores change, and the rest sits in folded cards with a one-line summary, such as "Main colour #0b4f8a, centred pages" or "6 rows below the banner". "Show all details" opens everything.

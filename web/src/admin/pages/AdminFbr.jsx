@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { withDetails } from '../../shared/components/ui/FormSection.jsx';
 import useTabParam from '../../shared/hooks/useTabParam.js';
 import { adminApi } from '../api/adminApi.js';
 import PageHeader from '../../shared/components/ui/PageHeader.jsx';
@@ -15,7 +16,7 @@ import { Tests } from '../components/fbr/Tests.jsx';
 
 const FBR_TABS = ['invoices', 'setup', 'products', 'tests'];
 
-export default function AdminFbr() {
+function AdminFbr() {
   const [data, setData] = useState(null);
   const [tab, setTab] = useTabParam(FBR_TABS);
   const [error, setError] = useState('');
@@ -95,3 +96,5 @@ export default function AdminFbr() {
     </div>
   );
 }
+
+export default withDetails(AdminFbr);
